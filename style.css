@@ -279,3 +279,20 @@ table.dt th{background:#eef2f7}
 @media (max-width:640px){.tile .ic.o{position:static;width:44px;height:44px;padding:5px;margin-bottom:8px}.tile:has(.ic.o) b{padding-right:0}}
 .big-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:22px;letter-spacing:.06em;font-weight:700;width:100%;box-sizing:border-box;text-align:center;padding:10px;text-transform:uppercase;word-break:break-word;line-height:1.5}
 div.big-code{background:#f6f8fb;border:2px solid #d5dbe3;border-radius:12px;user-select:all}
+
+/* ---- accueil style papier (E3) ---- */
+body{background:#efe6d6}
+.card{background:#fffaf0}
+.ptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.ptiles.c{grid-template-columns:repeat(3,1fr)}
+.ptile{position:relative;border:0;border-radius:16px;background:#fffaf0;color:#5a4128;font-family:inherit;text-align:left;cursor:pointer;padding:12px 14px 14px;display:flex;flex-direction:column;gap:2px;
+ box-shadow:2px 3px 7px rgba(90,60,20,.22);background-image:linear-gradient(225deg,#e3d3b5 0,#e3d3b5 16px,transparent 16px);transition:transform .12s,box-shadow .12s}
+.ptile:hover{transform:translateY(-2px);box-shadow:3px 6px 12px rgba(90,60,20,.28)}
+.ptile:focus-visible{outline:3px solid #2f4161;outline-offset:2px}
+.ptile .pi{line-height:0;margin-bottom:4px}.ptile .pi svg{width:62px;height:62px;filter:drop-shadow(2px 3px 2px rgba(90,60,20,.3))}
+.ptile b{font-size:17px;line-height:1.25}.ptile small{font-size:13px;color:#7a6248}
+.ptile.c{align-items:center;text-align:center}.ptile.c .pi svg{width:84px;height:84px}.ptile.c b{font-size:30px;line-height:1.1}
+.pbar{height:6px;background:#efe3cc;border-radius:4px;overflow:hidden;margin-top:6px;width:100%}.pbar i{display:block;height:100%}
+.sect{color:#5a4128}
+@media (max-width:520px){.ptiles{grid-template-columns:1fr 1fr;gap:10px}.ptiles.c{gap:8px}.ptile{padding:10px}.ptile.c .pi svg{width:62px;height:62px}.ptile.c b{font-size:24px}.ptile .pi svg{width:50px;height:50px}.ptile b{font-size:15px}.ptile small{font-size:12px}}
+body{background:#e7d6b8 url("papier.jpg") repeat;background-size:512px}
