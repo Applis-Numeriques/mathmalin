@@ -7,7 +7,7 @@ const OR2={"CM1": {"s": "<svg aria-hidden=\"true\" viewBox=\"0 0 100 100\"><poly
 
 /* Origamis des domaines (couleurs de la classe via --o0…--o4) */
 const ORD={"N": "<svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><polygon points=\"50,50 50,8 86,14\" style=\"fill:var(--o1);stroke:var(--o1)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"50,50 50,8 64,30\" style=\"fill:var(--o3);stroke:var(--o3)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"50,50 92,50 86,86\" style=\"fill:var(--o2);stroke:var(--o2)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"50,50 92,50 70,64\" style=\"fill:var(--o4);stroke:var(--o4)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"50,50 50,92 14,86\" style=\"fill:var(--o1);stroke:var(--o1)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"50,50 50,92 36,70\" style=\"fill:var(--o3);stroke:var(--o3)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"50,50 8,50 14,14\" style=\"fill:var(--o0);stroke:var(--o0)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"50,50 8,50 30,36\" style=\"fill:var(--o2);stroke:var(--o2)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"50\" r=\"4\" fill=\"#5a4128\"/></svg>", "G": "<svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><polygon points=\"8,48 50,10 50,48\" style=\"fill:var(--o2);stroke:var(--o2)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"50,10 92,48 50,48\" style=\"fill:var(--o3);stroke:var(--o3)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"18,48 50,48 50,90 18,90\" style=\"fill:var(--o0);stroke:var(--o0)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"50,48 82,48 82,90 50,90\" style=\"fill:var(--o1);stroke:var(--o1)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"40,64 56,64 56,90 40,90\" style=\"fill:var(--o4);stroke:var(--o4)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"64,22 74,22 74,36 64,30\" style=\"fill:var(--o4);stroke:var(--o4)\" stroke-width=\".5\" stroke-linejoin=\"round\"/></svg>", "E": "<svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><polygon points=\"50,54 39.4,39.4 50.0,10.0\" style=\"fill:var(--o0);stroke:var(--o0)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"50,54 50.0,10.0 60.6,39.4\" style=\"fill:var(--o2);stroke:var(--o2)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"50,54 60.6,39.4 91.8,40.4\" style=\"fill:var(--o1);stroke:var(--o1)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"50,54 91.8,40.4 67.1,59.6\" style=\"fill:var(--o3);stroke:var(--o3)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"50,54 67.1,59.6 75.9,89.6\" style=\"fill:var(--o0);stroke:var(--o0)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"50,54 75.9,89.6 50.0,72.0\" style=\"fill:var(--o3);stroke:var(--o3)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"50,54 50.0,72.0 24.1,89.6\" style=\"fill:var(--o1);stroke:var(--o1)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"50,54 24.1,89.6 32.9,59.6\" style=\"fill:var(--o2);stroke:var(--o2)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"50,54 32.9,59.6 8.2,40.4\" style=\"fill:var(--o0);stroke:var(--o0)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"50,54 8.2,40.4 39.4,39.4\" style=\"fill:var(--o3);stroke:var(--o3)\" stroke-width=\".5\" stroke-linejoin=\"round\"/></svg>", "D": "<svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><polygon points=\"50,92 50,64 76,58\" style=\"fill:var(--o3);stroke:var(--o3)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"50,92 50,68 28,70\" style=\"fill:var(--o4);stroke:var(--o4)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"20,16 40,32 50,62 26,54\" style=\"fill:var(--o1);stroke:var(--o1)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"40,32 50,10 60,32 50,62\" style=\"fill:var(--o0);stroke:var(--o0)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"60,32 80,16 74,54 50,62\" style=\"fill:var(--o2);stroke:var(--o2)\" stroke-width=\".5\" stroke-linejoin=\"round\"/></svg>", "P": "<svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><polygon points=\"12,32 28,16 50,30 50,48\" style=\"fill:var(--o0);stroke:var(--o0)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"12,32 50,48 50,90 12,48\" style=\"fill:var(--o2);stroke:var(--o2)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"88,32 72,16 50,30 50,48\" style=\"fill:var(--o1);stroke:var(--o1)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"88,32 50,48 50,90 88,48\" style=\"fill:var(--o3);stroke:var(--o3)\" stroke-width=\".5\" stroke-linejoin=\"round\"/></svg>", "F": "<svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><polygon points=\"10,86 10,70 40,46 46,60\" style=\"fill:var(--o2);stroke:var(--o2)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"40,46 70,22 76,36 46,60\" style=\"fill:var(--o1);stroke:var(--o1)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"70,22 92,8 90,22 76,36\" style=\"fill:var(--o0);stroke:var(--o0)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"10,86 46,60 76,36 90,22 90,86\" style=\"fill:var(--o3);stroke:var(--o3)\" stroke-width=\".5\" stroke-linejoin=\"round\"/></svg>", "I": "<svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><polygon points=\"14,40 22,8 44,36\" style=\"fill:var(--o3);stroke:var(--o3)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"86,40 78,8 56,36\" style=\"fill:var(--o4);stroke:var(--o4)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"14,40 50,34 50,88 22,72\" style=\"fill:var(--o1);stroke:var(--o1)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"86,40 50,34 50,88 78,72\" style=\"fill:var(--o2);stroke:var(--o2)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><polygon points=\"36,64 64,64 50,88\" style=\"fill:var(--o0);stroke:var(--o0)\" stroke-width=\".5\" stroke-linejoin=\"round\"/><circle cx=\"38\" cy=\"54\" r=\"4\" fill=\"#1f2a3a\"/><circle cx=\"62\" cy=\"54\" r=\"4\" fill=\"#1f2a3a\"/><path d=\"M46 68 h8 l-4 5z\" fill=\"#1f2a3a\"/></svg>"};
-const CPAL={"SEGPA":["#c8f4ef","#86e3d8","#45c9bb","#23a598","#137c73"],"CM1": ["#ffd1cc", "#ff9e93", "#f76d5f", "#dc4a3d", "#b0332a"], "CM2": ["#ffd9b0", "#ffb46b", "#f7913a", "#e2701b", "#b65413"], "6e": ["#ffe680", "#ffcd4d", "#f9aa35", "#ec8a22", "#c96b1a"], "5e": ["#e0f3ff", "#b3e0fb", "#7cc6f2", "#47a6e0", "#2b82bd"], "4e": ["#d6e2ff", "#a3b8f5", "#7090e2", "#4868c8", "#2f479c"], "3e": ["#ecdcff", "#cfb0fb", "#ae86ef", "#8c62d6", "#6c45b0"]};
+const CPAL={"chrono":["#ffe8d2","#ffcb9c","#f9ab68","#e68b3f","#a8581c"],"colo":["#ffe0d6","#ffb8a3","#fb8f74","#e66a4f","#b0442e"],"prog":["#ffd9e6","#f9a9c6","#ef77a3","#d34e82","#a83563"],"bilan":["#ffe8d2","#ffcb9c","#f9ab68","#e68b3f","#a8581c"],"aide":["#ffd9b0","#ffb46b","#f7913a","#e2701b","#a84c10"],"prof":["#d6e2ff","#a3b8f5","#7090e2","#4868c8","#2f479c"],"SEGPA":["#c8f4ef","#86e3d8","#45c9bb","#23a598","#137c73"],"CM1": ["#ffd1cc", "#ff9e93", "#f76d5f", "#dc4a3d", "#b0332a"], "CM2": ["#ffd9b0", "#ffb46b", "#f7913a", "#e2701b", "#b65413"], "6e": ["#ffe680", "#ffcd4d", "#f9aa35", "#ec8a22", "#c96b1a"], "5e": ["#e0f3ff", "#b3e0fb", "#7cc6f2", "#47a6e0", "#2b82bd"], "4e": ["#d6e2ff", "#a3b8f5", "#7090e2", "#4868c8", "#2f479c"], "3e": ["#ecdcff", "#cfb0fb", "#ae86ef", "#8c62d6", "#6c45b0"]};
 
 "use strict";
 /* ================= Math&Malin — cœur de l'application ================= */
@@ -28,8 +28,8 @@ const FOX=`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M12 10 L38 34 
 const Store={
  who(){try{return localStorage.getItem("mm_who")||""}catch(e){return ""}},
  setWho(p){try{localStorage.setItem("mm_who",p)}catch(e){}},
- load(p){try{return JSON.parse(localStorage.getItem("mm_u_"+p))||{}}catch(e){return {}}},
- save(p,d){try{localStorage.setItem("mm_u_"+p,JSON.stringify(d))}catch(e){}}
+ load(p){try{return JSON.parse(localStorage.getItem("mm_u_"+String(p).toLowerCase()))||{}}catch(e){return {}}},
+ save(p,d){try{localStorage.setItem("mm_u_"+String(p).toLowerCase(),JSON.stringify(d))}catch(e){}}
 };
 const GUEST="_invite";
 let WHO=Store.who(),U=Store.load(WHO||GUEST);
@@ -45,7 +45,7 @@ const DOMS={};D.domains.forEach(d=>DOMS[d.code]=d);
 function go(h){if(location.hash===h)route();else location.hash=h}
 function topBar(back){
  return `<div class="top">${back?`<button class="back" aria-label="Retour" onclick="history.length>1?history.back():go('#/')">←</button>`:""}<button class="logo" onclick="go('#/')" aria-label="Accueil Math&amp;Malin">${FOX}<span>Math<span class="amp">&amp;</span>Malin</span></button><span class="sp"></span>${WHO?`<button class="who" onclick="go('#/bilan')" title="Mon bilan">👤 ${esc(WHO)}</button>`:`<button class="who" onclick="go('#/login')">👤 Se connecter</button>`}</div>`}
-function page(html,back=true){document.body.innerHTML=topBar(back)+`<main id="main">${html}</main><footer class="app">Math&amp;Malin · application réalisée par Clément&nbsp;HENRY · <button onclick="go('#/prof')">Espace enseignant</button> · <button onclick="go('#/mentions')">Mentions légales</button></footer><div id="print"></div>`+(location.hash.startsWith("#/aide")?"":`<button class="fab" onclick="go('#/aide')" aria-label="Poser une question au renard"><span>${FOX}</span><b>Une question&nbsp;?</b></button>`);window.scrollTo(0,0)}
+function page(html,back=true){if(typeof draftClose==='function')draftClose();const calcWas=!!document.getElementById('calc');const TOOLS=/^#\/(t|g)\//.test(location.hash);document.body.innerHTML=topBar(back)+`<main id="main">${html}</main><footer class="app">Math&amp;Malin · application réalisée par Clément&nbsp;HENRY · <button onclick="go('#/prof')">Espace enseignant</button> · <button onclick="go('#/mentions')">Mentions légales</button></footer><div id="print"></div>`+(location.hash.startsWith("#/aide")?"":`<button class="fab" onclick="go('#/aide')" aria-label="Poser une question au renard"><span>${FOX}</span><b>Une question&nbsp;?</b></button>`)+(TOOLS?toolsBar():"");window.scrollTo(0,0);if(calcWas&&TOOLS)calcOpen()}
 function setDomColor(c){document.documentElement.style.setProperty("--dc",c.color);document.documentElement.style.setProperty("--dcl",c.light||DLIGHT[c.code]||"#E8F0FB")}
 function route(){
  const h=location.hash.replace(/^#\/?/,"").split("/").filter(Boolean);
@@ -86,7 +86,8 @@ function mergeInto(dst,src){dst.t=dst.t||{};for(const id in (src.t||{})){const a
   ["n1","n2","n3"].forEach(k=>{if(a[k]!==null&&a[k]!==undefined)b[k]=Math.max(b[k]??0,a[k])});b.rev=[...new Set([...(b.rev||[]),...(a.rev||[])])];b.ld=b.ld||a.ld;dst.t[id]=b}
  dst.ch=dst.ch||{};for(const k in (src.ch||{}))dst.ch[k]=Math.max(dst.ch[k]||0,src.ch[k]);
  dst.co=Object.assign({},src.co||{},dst.co||{});dst.ps=[...(dst.ps||[]),...(src.ps||[]).filter(p=>!(dst.ps||[]).some(q=>q.id===p.id))];dst.pr=Object.assign({},src.pr||{},dst.pr||{});return dst}
-function login(p){p=String(p||"").trim().toLowerCase().replace(/[^a-z0-9_-]/g,"");if(!p){$("#lerr").textContent="Écris un pseudo (lettres et chiffres).";return}
+function login(p){p=String(p||"").trim().replace(/[^A-Za-zÀ-ÖØ-öø-ÿ0-9_-]/g,"").slice(0,20);if(!p){$("#lerr").textContent="Écris un pseudo (lettres et chiffres, sans espace).";return}
+ const k=PSEUDOS.find(q=>q===p.toLowerCase());if(k)p=k;
  const wasGuest=!WHO,g=U;WHO=p;Store.setWho(p);U=Store.load(p);U0();
  if(wasGuest&&g&&(Object.keys(g.t||{}).length||Object.keys(g.ch||{}).length||Object.keys(g.co||{}).length||Object.keys(g.pr||{}).length||(g.ps||[]).length)){mergeInto(U,g);saveU();Store.save(GUEST,{})}
  go("#/")}
@@ -1254,10 +1255,10 @@ function genCalc(){
   case "dbl":{if(Math.random()<.5){const a=rnd(6,60);return {q:`double de ${a}`,a:2*a}}const a=2*rnd(5,50);return {q:`moitié de ${a}`,a:a/2}}
  }
 }
-function viewChrono(){
- setDomColor({color:"#e2701b",light:"#FFF1E2"});
+function viewChrono(){setClassTone("chrono");
+ 
  const rec=U.ch[chKey()];
- page(`<div class="dhead" style="background:var(--fox)"><h1>⏱ Défi calcul chrono</h1><p>Choisis tes calculs et le temps, puis réponds le plus vite possible.</p></div>
+ page(`${chead("chrono","Activité",`Défi calcul chrono`,`Choisis tes calculs et le temps, puis réponds le plus vite possible.`,OR2.chrono.s)}
  <div class="card"><h2>1. Quels calculs&nbsp;?</h2><div class="chips" id="ops">${OPS.map(o=>`<button class="chip${CH.ops.includes(o.k)?" on":""}" data-k="${o.k}" title="Exemple : ${o.ex}">${o.n}</button>`).join("")}</div>
  <div id="tabs" style="margin-top:14px"></div></div>
  <div class="card"><h2>2. Combien de temps&nbsp;?</h2><div class="chips" id="dur">${[60,120,180].map(s=>`<button class="chip${CH.dur===s?" on":""}" data-s="${s}">${s/60} min</button>`).join("")}</div></div>
@@ -1339,20 +1340,20 @@ function coloMake(pic,lev){
  const N=pic.g[0].length;const cells=[];pic.g.forEach((row,y)=>[...row].forEach((k,x)=>{const v=pick(val[k]);cells.push({x,y,k,v,op:opFor(v,lev)})}));
  return {pic,lev,keys,val,cells,N}}
 function opHTML(op){if(op.includes(" de "))return op.replace(" de ","<br>de ");let d=0,cut=-1;for(let i=0;i<op.length;i++){const c=op[i];if(c==="(")d++;else if(c===")")d--;else if(d===0&&"+−×÷".includes(c)&&op[i-1]===" ")cut=i}return cut<0?op:op.slice(0,cut+1)+"<br>"+op.slice(cut+2)}
-function coloLegend(M){return M.keys.map(k=>`<span><i style="background:${COL[k][1]}"></i><b>${M.val[k].map(fmtN).join(" ou ")}</b> → ${k==="."?"laisser en blanc":COL[k][0]}</span>`).join("")}
+function coloLegend(M){return M.keys.map(k=>`<span><i style="background:${k==="."?"#e4ddcf":COL[k][1]}"></i><b>${M.val[k].map(fmtN).join(" ou ")}</b> → ${k==="."?"blanc (gris clair à l'écran)":COL[k][0]}</span>`).join("")}
 function miniPic(p){return `<div class="mini" style="grid-template-columns:repeat(${p.g[0].length},1fr)">${p.g.join("").split("").map(k=>`<i style="background:${COL[k][1]}"></i>`).join("")}</div>`}
-function viewColoList(){
- setDomColor({color:"#d6457a",light:"#FCE4EE"});
+function viewColoList(){setClassTone("colo");
+ 
  const lev=LS.get("mm_colev")||"f";
- page(`<div class="dhead" style="background:#d6457a"><h1>🎨 Coloriage magique</h1><p>Chaque case cache un calcul. Le résultat te donne la couleur&nbsp;: un dessin apparaît&nbsp;!</p></div>
+ page(`${chead("colo","Activité",`Coloriage magique`,`Chaque case cache un calcul. Le résultat te donne la couleur&nbsp;: un dessin apparaît&nbsp;!`,OR2.colo.s)}
  <div class="card"><h2>1. Choisis ton niveau</h2><div class="chips" id="clv">${CLEV.map(l=>`<button class="chip${l.k===lev?" on":""}" data-k="${l.k}">${l.n} <span style="font-weight:400">· ${l.d}</span></button>`).join("")}</div></div>
  <div class="card"><h2>2. Choisis un dessin</h2><p class="muted">Le dessin reste secret jusqu'à ce que tu le termines.</p><div class="pics">${PICS.map(p=>{const d=U.co[p.id];return `<button class="pic" onclick="go('#/colo/${p.id}/'+(LS.get('mm_colev')||'f'))">${d&&d.done?miniPic(p):`<div class="mini" style="display:flex;align-items:center;justify-content:center;font-size:46px;background:#f4f6f9">?</div>`}<b>${d&&d.done?p.n:"Dessin mystère "+(PICS.indexOf(p)+1)}</b>${d&&d.done?`<small>✔ Terminé</small>`:""}</button>`}).join("")}</div></div>`);
  $$("#clv .chip").forEach(b=>b.onclick=()=>{LS.set("mm_colev",b.dataset.k);$$("#clv .chip").forEach(x=>x.classList.toggle("on",x===b))});
 }
 let CM=null;
-function viewColoPlay(id,lev){
+function viewColoPlay(id,lev){setClassTone("colo");
  const pic=PICS.find(p=>p.id===id);if(!pic)return go("#/colo");lev=["f","m","d","p","x"].includes(lev)?lev:"f";
- setDomColor({color:"#d6457a",light:"#FCE4EE"});
+ 
  CM=coloMake(pic,lev);CM.err=0;CM.done=new Set();
  const toDo=CM.cells.filter(c=>c.k!==".").length;
  const N=pic.g[0].length,W=Math.min(52,Math.floor((Math.min(window.innerWidth,900)-84)/N));
@@ -1372,7 +1373,7 @@ function coloAsk(i){
   if(b.dataset.k===c.k){m.remove();coloFill(i)}else{CM.err++;b.style.borderColor="var(--red)";b.style.background="var(--redl)";b.disabled=true;b.animate([{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"none"}],{duration:250})}})
 }
 function coloFill(i){
- const c=CM.cells[i];CM.done.add(i);const b=$(`#cgr button[data-i="${i}"]`);b.style.background=COL[c.k][1];b.classList.add("done");if(c.k===".")b.style.background="#fff";
+ const c=CM.cells[i];CM.done.add(i);const b=$(`#cgr button[data-i="${i}"]`);b.style.background=COL[c.k][1];b.classList.add("done");if(c.k===".")b.style.background="#e4ddcf";
  const toDo=CM.cells.filter(x=>x.k!==".").length,n=[...CM.done].filter(j=>CM.cells[j].k!==".").length;$("#cpr").textContent=`${n} / ${toDo}`;
  if(n>=toDo){CM.cells.forEach((x,j)=>{if(!CM.done.has(j)){const bb=$(`#cgr button[data-i="${j}"]`);bb.classList.add("done");bb.style.background="#fff"}});
   U.co[CM.pic.id]={done:true,lev:CM.lev,err:CM.err};saveU();
@@ -1380,7 +1381,8 @@ function coloFill(i){
 }
 /* ---------- impression ---------- */
 const FOOT=`<div class="foot">Fiche réalisée par Clément HENRY</div>`;
-function doPrint(pages){$("#print").innerHTML=pages.join("");setTimeout(()=>{try{window.print()}catch(e){}},300)}
+const PHEAD=()=>`<div class="phead"><span class="pfox">${FOX}</span><b>Math&amp;Malin</b></div><p class="pname">Nom et prénom&nbsp;: ..............................................................................  Date&nbsp;: ......................</p>`;
+function doPrint(pages){$("#print").innerHTML=pages.map(p=>p.replace(/<p class="nm">[^<]*<\/p>/,"").replace('<div class="pp">','<div class="pp">'+PHEAD())).join("");setTimeout(()=>{try{window.print()}catch(e){}},300)}
 function coloPage(M,corr){
  const t=`<table class="ptab">${M.pic.g.map((row,y)=>`<tr>${[...row].map((k,x)=>{const c=M.cells[y*M.N+x],S=M.N>10?14.5:15.5;return `<td style="width:${S}mm;height:${S}mm;font-size:${M.N>10||["p","x"].includes(M.lev)?7.2:8.5}pt;${corr?`background:${COL[k][1]};color:${k==="K"||k==="B"||k==="M"?"#fff":"#000"}`:""}">${opHTML(c.op)}</td>`}).join("")}</tr>`).join("")}</table>`;
  return `<div class="pp"><h1>Coloriage magique${corr?" – corrigé":""} · ${CLEV.find(l=>l.k===M.lev).n}</h1><p class="nm">Nom : ......................................................  Date : ....................</p><p style="font-size:11pt;margin:0 0 3mm">Calcule le résultat de chaque case, puis colorie-la avec la couleur qui correspond. Un dessin va apparaître&nbsp;!</p>${t}<div class="pleg">${M.keys.map(k=>`<span><i style="background:${COL[k][1]}"></i><b>${M.val[k].map(fmtN).join(" ou ")}</b>&nbsp;→ ${k==="."?"laisser en blanc":COL[k][0]}</span>`).join("")}</div>${FOOT}</div>`}
@@ -1420,14 +1422,14 @@ const PROGS=[
 /* position relative des points par rapport au premier point */
 function progOffsets(P){const off={};P.steps.forEach(s=>{if(s.t==="pt")off[s.p]=s.rel?ADD(off[s.rel[0]],s.rel[1],s.rel[2]):[0,0];if(s.t==="ptx")off[s.p]=s.fn(off)});
  P.steps.forEach((s,i)=>{const r=s.t==="cir"?s.r:s.t==="cirp"?Math.ceil(Math.sqrt(D2(off[s.c],off[s.p]))):0;if(r){const c=off[s.c];off["_c"+i+"a"]=[c[0]-r,c[1]-r];off["_c"+i+"b"]=[c[0]+r,c[1]+r]}});return off}
-function viewProgList(){
- setDomColor({color:"#6a3fc1",light:"#EFE9FB"});
- page(`<div class="dhead" style="background:#6a3fc1"><h1>📐 Programmes de construction</h1><p>Suis les étapes une par une pour construire la figure sur le quadrillage.</p></div>
+function viewProgList(){setClassTone("prog");
+ 
+ page(`${chead("prog","Activité",`Programmes de construction`,`Suis les étapes une par une pour construire la figure sur le quadrillage.`,OR2.prog.s)}
  <div class="tl">${PROGS.map((p,i)=>`<button class="th" style="--dc:#6a3fc1;--dcl:#EFE9FB" onclick="go('#/prog/${p.id}')"><span class="num">${i+1}</span><span class="tx">${p.n}<br><small class="muted">${p.lev} · ${p.steps.length} étapes</small></span><span class="st">${U.pr[p.id]?"✔":""}</span></button>`).join("")}</div>`);
 }
 let PG=null;
-function viewProgPlay(id){
- const P=PROGS.find(p=>p.id===id);if(!P)return go("#/prog");setDomColor({color:"#6a3fc1",light:"#EFE9FB"});
+function viewProgPlay(id){setClassTone("prog");
+ const P=PROGS.find(p=>p.id===id);if(!P)return go("#/prog");
  PG={P,i:0,pos:{},segs:[],cirs:[],lins:[],tmp:null,sel:null,off:progOffsets(P)};
  const W=GX*GS+2*GP,H=GY*GS+2*GP;
  let g="";for(let x=0;x<=GX;x++)g+=`<line x1="${GP+x*GS}" y1="${GP}" x2="${GP+x*GS}" y2="${GP+GY*GS}" stroke="#d7dee8" stroke-width="1.2"/>`;for(let y=0;y<=GY;y++)g+=`<line x1="${GP}" y1="${GP+y*GS}" x2="${GP+GX*GS}" y2="${GP+y*GS}" stroke="#d7dee8" stroke-width="1.2"/>`;
@@ -1485,7 +1487,7 @@ function progDraw(){
 function progPrint(id){const P=PROGS.find(p=>p.id===id);
  let g="";for(let x=0;x<=GX;x++)g+=`<line x1="${x*10}" y1="0" x2="${x*10}" y2="${GY*10}" stroke="#999" stroke-width="0.25"/>`;for(let y=0;y<=GY;y++)g+=`<line x1="0" y1="${y*10}" x2="${GX*10}" y2="${y*10}" stroke="#999" stroke-width="0.25"/>`;
  doPrint([`<div class="pp"><h1>Programme de construction : ${P.n}</h1><p class="nm">Nom : ......................................................  Date : ....................</p><p style="font-size:11pt;margin:0 0 3mm">Matériel : crayon, règle, équerre${P.steps.some(s=>s.t==="cir"||s.t==="cirp"||s.t==="lin")?", compas":""}. Sur le quadrillage, 1 carreau = 1 cm.</p>
- <ol class="psteps">${P.steps.map(s=>`<li>${s.txt.replace(/ \(clique sur deux de ses nœuds\)/,"").replace(/ : clique sur deux nœuds de cette droite/,"")}</li>`).join("")}</ol>
+ <ol class="psteps"${P.steps.length>8?' style="columns:2;column-gap:8mm;font-size:10.5pt"':""}>${P.steps.map(s=>`<li>${s.txt.replace(/ \(clique sur deux de ses nœuds\)/,"").replace(/ : clique sur deux nœuds de cette droite/,"")}</li>`).join("")}</ol>
  <svg width="${GX*10}mm" height="${GY*10}mm" viewBox="-1 -1 ${GX*10+2} ${GY*10+2}" style="display:block;margin:0 auto">${g}</svg>
  <p class="pq"><b>Question :</b> ${P.q.q}</p><p style="font-size:12pt">${P.q.o.map(o=>`☐ ${o}`).join("&nbsp;&nbsp;&nbsp;&nbsp;")}</p>${FOOT}</div>`])}
 
@@ -1513,9 +1515,9 @@ function chapSearch(q){const T=toks(q),out=[];const add=id=>{if(CHAPS[id]&&!out.
 function chapChips(q){const L=chapSearch(q);return L.length?`<p class="muted" style="margin:10px 0 4px">Dans le programme complet :</p><div class="chips">${L.map(id=>`<button class="chip" data-go="#/g/${id}">${CHAPS[id].cls} · ${CHAPS[id].title}</button>`).join("")}</div>`:""}
 const SUGG=["Comment calculer le périmètre d'un rectangle ?","Je ne sais pas convertir des cm en m","C'est quoi le rayon d'un cercle ?","Comment comparer 3,5 et 3,45 ?","Comment rendre la monnaie ?","À quoi sert une boucle dans Scratch ?"];
 const TOPICS=["perimetre","conv-long","fraction","comparer","propor","duree","symetrie","cercle","solides","boucle","moyenne","monnaie"];
-function viewAide(){
- setDomColor({color:"#e2701b",light:"#FFF1E2"});
- page(`<div class="dhead" style="background:linear-gradient(135deg,#2f4161,#3b5680);display:flex;gap:14px;align-items:center"><div style="width:62px;flex-shrink:0">${FOX}</div><div><h1>Demande au renard</h1><p>Écris ta question ou ce qui te bloque. Le renard te propose le rappel de leçon qui correspond.</p></div></div>
+function viewAide(){setClassTone("aide");
+ 
+ page(`${chead("aide","Une question ?","Demande au renard","Écris ta question ou ce qui te bloque. Le renard te propose le rappel de leçon qui correspond.",FOX)}
  <div class="card chat"><div id="msgs" class="msgs" aria-live="polite"></div>
  <form id="cf" class="cin" autocomplete="off"><label class="sr" for="cq">Ta question</label><input id="cq" class="txt" maxlength="200" placeholder="Ex. : je ne comprends pas le périmètre du rectangle"><button class="btn ora" type="submit">Envoyer</button></form></div>`);
  if(!CHAT.length)foxSay(`Salut${WHO?" "+esc(WHO):""} ! Je suis le renard malin 🦊. Dis-moi ce que tu ne comprends pas, avec tes mots. Par exemple :<div class="chips" style="margin-top:8px">${SUGG.map(s=>`<button class="chip" onclick="ask(this.textContent)">${s}</button>`).join("")}</div>`,true);
@@ -1592,17 +1594,94 @@ function pcFromShort(s){const b=from31(s);if(!b)return null;try{const R=BR(b);co
 const D0=Date.UTC(2026,0,1);
 const k8=v=>v===null||v===undefined||v<0?15:Math.max(0,Math.min(8,Math.round(v*8/100)));
 const u8=k=>k===15?-1:k*12.5;
-function bilanShort(){const W=BW();W.w(1,3);W.w(Math.max(0,PSEUDOS.indexOf(WHO)),4);W.w(Math.max(0,Math.min(4095,Math.floor((Date.now()-D0)/864e5))),12);
+function bilanShort(){const W=BW();const pi=PSEUDOS.indexOf(String(WHO).toLowerCase());W.w(2,3);if(pi>=0){W.w(0,1);W.w(pi,4)}else{W.w(1,1);wTxt(W,WHO,5)}W.w(Math.max(0,Math.min(4095,Math.floor((Date.now()-D0)/864e5))),12);
  TIDS.forEach(id=>{const s=U.t[id];const has=s&&["n1","n2","n3"].some(k=>s[k]!==null&&s[k]!==undefined);W.w(has?1:0,1);if(has)["n1","n2","n3"].forEach(k=>W.w(k8(s[k]),4))});
  const ids=chapIds(),g=ids.map((id,i)=>[i,themeBest("g:"+id)]).filter(x=>x[1]!==null);W.w(g.length,8);g.forEach(([i,v])=>{W.w(i,8);W.w(k8(v),4)});
  W.w(Math.min(127,Object.values(U.ch).length?Math.max(...Object.values(U.ch)):0),7);
  const co=Object.keys(U.co).filter(k=>U.co[k].done).map(k=>PICS.findIndex(p=>p.id===k)).filter(i=>i>=0);W.w(co.length,5);co.forEach(i=>W.w(i,5));
  const pr=Object.keys(U.pr).map(k=>PROGS.findIndex(p=>p.id===k)).filter(i=>i>=0);W.w(pr.length,5);pr.forEach(i=>W.w(i,5));
  return grp("B",bitsTo31(W.bits))}
-function bilanFromShort(s){const b=from31(s);if(!b)return null;try{const R=BR(b);if(R.r(3)!==1)return null;const p=PSEUDOS[R.r(4)],day=R.r(12);const t={};
+function bilanFromShort(s){const b=from31(s);if(!b)return null;try{const R=BR(b);const ver=R.r(3);if(ver!==1&&ver!==2)return null;const p=ver===1||R.r(1)===0?PSEUDOS[R.r(4)]:rTxt(R,5),day=R.r(12);const t={};
  TIDS.forEach((id,i)=>{if(R.r(1))t[i]=[0,0,0].map(()=>u8(R.r(4)))});const g={},ids=chapIds(),n=R.r(8);for(let i=0;i<n;i++){const id=ids[R.r(8)],v=R.r(4);if(id)g[id]=u8(v)}
  const ch=R.r(7);const co=[];let m=R.r(5);for(let i=0;i<m;i++){const q=PICS[R.r(5)];if(q)co.push(q.id)}const pr=[];m=R.r(5);for(let i=0;i<m;i++){const q=PROGS[R.r(5)];if(q)pr.push(q.id)}
  return {v:2,p,d:new Date(D0+day*864e5).toISOString().slice(0,10),t,g,ch,co,pr,q:[]}}catch(e){return null}}
+
+/* ================= Calculatrice collège et brouillon ================= */
+function toolsBar(){return `<div class="tools" role="toolbar" aria-label="Outils"><button onclick="calcOpen()" aria-label="Ouvrir la calculatrice"><span class="ico">${CALC_ICO}</span><b>Calculatrice</b></button><button onclick="draftOpen()" aria-label="Ouvrir le brouillon"><span>✏️</span><b>Brouillon</b></button></div>`}
+/* ---------- calculatrice ---------- */
+const CALC_ICO=`<svg aria-hidden="true" viewBox="0 0 100 100"><polygon points="20,8 80,8 84,92 16,92" fill="#f7913a"/><polygon points="20,8 50,8 50,92 16,92" fill="#ffb46b"/><polygon points="80,8 84,92 74,92 72,14" fill="#c4520f"/><polygon points="26,16 74,16 74,38 26,38" fill="#fff8ec"/><text x="70" y="33" font-family="Lexend,Arial" font-weight="700" font-size="14" text-anchor="end" fill="#1f2a3a">123</text><rect x="26" y="46" width="13" height="10" rx="2" fill="#ffffff"/><rect x="43" y="46" width="13" height="10" rx="2" fill="#ffffff"/><rect x="60" y="46" width="13" height="10" rx="2" fill="#ffe0c2"/><rect x="26" y="60" width="13" height="10" rx="2" fill="#ffffff"/><rect x="43" y="60" width="13" height="10" rx="2" fill="#ffffff"/><rect x="60" y="60" width="13" height="10" rx="2" fill="#ffe0c2"/><rect x="26" y="74" width="13" height="10" rx="2" fill="#ffffff"/><rect x="43" y="74" width="13" height="10" rx="2" fill="#ffffff"/><rect x="60" y="74" width="13" height="10" rx="2" fill="#2f4161"/></svg>`;
+const CALC={t:[],ans:0,snd:false,res:"",just:false};
+const CK=[["2nde","sin","cos","tan","C"],["xʸ","x²","√","(",")"],["7","8","9","÷","⌫"],["4","5","6","×","π"],["1","2","3","−","Ans"],["0",",","(−)","+","="]];
+function calcOpen(){if($("#calc")){calcClose();return}draftClose();
+ const d=document.createElement("div");d.id="calc";d.className="calc";d.setAttribute("role","dialog");d.setAttribute("aria-label","Calculatrice");
+ d.innerHTML=`<div class="calch" title="Glisse pour déplacer"><b>⠿ <span class="ico">${CALC_ICO}</span> Calculatrice</b><button class="x" onclick="calcClose()" aria-label="Fermer la calculatrice">✕ Fermer</button></div><div class="cscr" aria-live="polite"><div id="cexp"></div><div id="cres"></div></div><div class="ckeys">${CK.flat().map(k=>`<button data-k="${k}" class="${/^[0-9,]$/.test(k)?"n":k==="="?"eq":k==="C"||k==="⌫"?"cl":"f"}">${k}</button>`).join("")}</div>`;
+ document.body.appendChild(d);calcDrag(d);$$("#calc .ckeys button").forEach(b=>b.onclick=()=>calcKey(b.dataset.k));calcShow();
+ document.addEventListener("keydown",calcKb)}
+function calcClose(){const d=$("#calc");if(d)d.remove();document.removeEventListener("keydown",calcKb)}
+function calcKb(e){if(!$("#calc")||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const m={"*":"×","/":"÷","-":"−","+":"+",".":",",",":",","Enter":"=","=":"=","Backspace":"⌫","Escape":"C","(":"(",")":")","^":"xʸ"};
+ const k=/^[0-9]$/.test(e.key)?e.key:m[e.key];if(k){e.preventDefault();calcKey(k)}}
+const CFN={"sin":"sin(","cos":"cos(","tan":"tan(","sin⁻¹":"sin⁻¹(","cos⁻¹":"cos⁻¹(","tan⁻¹":"tan⁻¹(","√":"√("};
+function calcKey(k){const T=CALC.t;
+ if(k==="2nde"){CALC.snd=!CALC.snd;calcShow();return}
+ if(k==="C"){CALC.t=[];CALC.res="";calcShow();return}
+ if(k==="⌫"){T.pop();CALC.just=false;calcShow(true);return}
+ if(k==="="){const r=calcEval(T);if(r===null||!isFinite(r)){CALC.res="Erreur";}else{CALC.ans=r;CALC.res=calcFmt(r)}CALC.just=true;calcShow();return}
+ if(CALC.just){CALC.just=false;if(/^[0-9,]$|^π$|^\(−\)$|^[a-z√(]/.test(k)||["sin","cos","tan","√","("].includes(k))CALC.t=[];else{CALC.t=CALC.res&&CALC.res!=="Erreur"?["Ans"]:[]}}
+ const T2=CALC.t;let tok=k;
+ if(["sin","cos","tan"].includes(k)){tok=CFN[CALC.snd?k+"⁻¹":k];CALC.snd=false}else if(k==="√")tok=CFN["√"];else if(k==="x²")tok="²";else if(k==="xʸ")tok="^";else if(k==="(−)")tok="(−)";
+ if(/^[0-9,]$/.test(tok)&&T2.length&&/^[0-9,]+$/.test(T2[T2.length-1])){if(tok===","&&T2[T2.length-1].includes(","))return;T2[T2.length-1]+=tok}else T2.push(tok==="," ?"0,":tok);
+ CALC.res="";calcShow(true)}
+function calcShow(live){$("#cexp").innerHTML=(CALC.t.map(t=>t==="(−)"?"−":t==="^"?"^":t).join("")||"0").replace(/\^/g,"<sup>□</sup>").replace(/<sup>□<\/sup>([0-9,]+)/g,"<sup>$1</sup>");
+ let r=CALC.res;if(!r&&live&&CALC.t.length){const v=calcEval(CALC.t);r=v!==null&&isFinite(v)?"= "+calcFmt(v):""}else if(r)r="= "+r;$("#cres").textContent=r||" ";
+ $$("#calc .ckeys button").forEach(b=>{const k=b.dataset.k;if(["sin","cos","tan"].includes(k))b.textContent=CALC.snd?k+"⁻¹":k;if(k==="2nde")b.classList.toggle("on",CALC.snd)})}
+function calcFmt(v){if(Math.abs(v)<1e-12)v=0;const a=Math.abs(v);if(a!==0&&(a>=1e12||a<1e-6)){const e=Math.floor(Math.log10(a)),m=v/10**e;return fr(Math.round(m*1e6)/1e6,6)+" × 10^"+e}return fr(Math.round(v*1e9)/1e9,9)}
+function calcEval(T){/* analyse récursive : priorités, parenthèses, multiplication implicite, degrés */
+ let i=0;const toks=T.slice();let open=0;toks.forEach(t=>{if(t.endsWith("("))open++;if(t===")")open--});while(open-->0)toks.push(")");
+ const peek=()=>toks[i],nx=()=>toks[i++];const R=Math.PI/180;
+ const startsPrimary=t=>t!==undefined&&(/^[0-9,]+$/.test(t)||t==="π"||t==="Ans"||t.endsWith("("));
+ function expr(){let v=term();while(peek()==="+"||peek()==="−"){const o=nx(),w=term();v=o==="+"?v+w:v-w}return v}
+ function term(){let v=unary();for(;;){const t=peek();if(t==="×"||t==="÷"){nx();const w=unary();v=t==="×"?v*w:(w===0?NaN:v/w)}else if(startsPrimary(t))v*=unary();else return v}}
+ function unary(){if(peek()==="(−)"||peek()==="−"){nx();return -unary()}return power()}
+ function power(){let b=post();if(peek()==="^"){nx();const e=unary();b=Math.pow(b,e)}return b}
+ function post(){let v=prim();while(peek()==="²"){nx();v=v*v}return v}
+ function prim(){const t=nx();if(t===undefined)throw 0;
+  if(/^[0-9,]+$/.test(t))return parseFloat(t.replace(",","."));if(t==="π")return Math.PI;if(t==="Ans")return CALC.ans;
+  if(t.endsWith("(")){const v=expr();if(nx()!==")")throw 0;const f=t.slice(0,-1);
+   switch(f){case "":return v;case "√":return v<0?NaN:Math.sqrt(v);case "sin":return Math.sin(v*R);case "cos":return Math.cos(v*R);case "tan":return Math.abs(Math.cos(v*R))<1e-12?NaN:Math.tan(v*R);
+    case "sin⁻¹":return Math.asin(v)/R;case "cos⁻¹":return Math.acos(v)/R;case "tan⁻¹":return Math.atan(v)/R}}
+  throw 0}
+ try{if(!toks.length)return null;const v=expr();if(i!==toks.length)return null;return v}catch(e){return null}}
+/* ---------- brouillon ---------- */
+const DR={img:null,txt:"",mode:"draw",tool:"pen",col:"#1f2a3a",bg:"grid"};
+function draftOpen(){if($("#draft")){draftClose();return}calcClose();
+ const d=document.createElement("div");d.id="draft";d.className="draft";d.setAttribute("role","dialog");d.setAttribute("aria-label","Brouillon");
+ d.innerHTML=`<div class="drh"><b>✏️ Brouillon</b><div class="chips" id="drm"><button class="chip" data-m="draw">Dessiner</button><button class="chip" data-m="text">Écrire</button></div><button class="x" onclick="draftClose()" aria-label="Fermer le brouillon">✕ Fermer</button></div>
+ <div class="drt" id="drtools"><button data-t="pen" data-c="#1f2a3a" aria-label="Crayon noir"><i style="background:#1f2a3a"></i></button><button data-t="pen" data-c="#1f5fae" aria-label="Crayon bleu"><i style="background:#1f5fae"></i></button><button data-t="pen" data-c="#d92d20" aria-label="Crayon rouge"><i style="background:#d92d20"></i></button><button data-t="pen" data-c="#2e8540" aria-label="Crayon vert"><i style="background:#2e8540"></i></button><button data-t="eraser" aria-label="Gomme">🧽 Gomme</button><button data-b="1" aria-label="Changer le fond">▦ Fond</button><button data-x="1" aria-label="Tout effacer">🗑️ Effacer</button></div>
+ <div class="drz"><canvas id="drc"></canvas><textarea id="drtx" placeholder="Écris ici tes calculs, tes idées…" aria-label="Brouillon écrit"></textarea></div>`;
+ document.body.appendChild(d);$("#drtx").value=DR.txt;$("#drtx").oninput=e=>DR.txt=e.target.value;
+ $$("#drm .chip").forEach(b=>b.onclick=()=>{DR.mode=b.dataset.m;draftMode()});
+ $$("#drtools button").forEach(b=>b.onclick=()=>{if(b.dataset.x){if(DR.mode==="text"){DR.txt="";$("#drtx").value=""}else{const c=$("#drc");c.getContext("2d").clearRect(0,0,c.width,c.height);DR.img=null}return}
+  if(b.dataset.b){DR.bg={grid:"lines",lines:"blank",blank:"grid"}[DR.bg];draftBg();return}DR.tool=b.dataset.t;if(b.dataset.c)DR.col=b.dataset.c;draftSel()});
+ draftCanvas();draftMode();draftBg();draftSel();window.addEventListener("resize",draftResize)}
+function draftClose(){const d=$("#draft");if(!d)return;const c=$("#drc");try{DR.img=c.toDataURL()}catch(e){}d.remove();window.removeEventListener("resize",draftResize)}
+function draftMode(){$$("#drm .chip").forEach(b=>b.classList.toggle("on",b.dataset.m===DR.mode));$("#drc").style.display=DR.mode==="draw"?"":"none";$("#drtx").style.display=DR.mode==="text"?"":"none";
+ $$("#drtools [data-t],#drtools [data-b]").forEach(b=>b.style.display=DR.mode==="draw"?"":"none");if(DR.mode==="text")$("#drtx").focus()}
+function draftSel(){$$("#drtools [data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===DR.tool&&(DR.tool==="eraser"||b.dataset.c===DR.col)))}
+function draftBg(){const z=$(".drz");z.dataset.bg=DR.bg}
+function draftResize(){const c=$("#drc");if(!c)return;try{DR.img=c.toDataURL()}catch(e){}draftCanvas()}
+function draftCanvas(){const c=$("#drc"),z=$(".drz"),r=z.getBoundingClientRect(),dpr=window.devicePixelRatio||1;c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);c.style.width=r.width+"px";c.style.height=r.height+"px";
+ const g=c.getContext("2d");g.scale(dpr,dpr);g.lineCap="round";g.lineJoin="round";
+ if(DR.img){const im=new Image();im.onload=()=>g.drawImage(im,0,0,im.width/dpr,im.height/dpr);im.src=DR.img}
+ let draw=false,last=null;const pos=e=>{const b=c.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+ c.onpointerdown=e=>{draw=true;last=pos(e);c.setPointerCapture(e.pointerId);dot(last)};
+ c.onpointermove=e=>{if(!draw)return;const p=pos(e);g.globalCompositeOperation=DR.tool==="eraser"?"destination-out":"source-over";g.strokeStyle=DR.col;g.lineWidth=DR.tool==="eraser"?26:3;g.beginPath();g.moveTo(...last);g.lineTo(...p);g.stroke();last=p};
+ c.onpointerup=c.onpointercancel=()=>{draw=false};
+ function dot(p){g.globalCompositeOperation=DR.tool==="eraser"?"destination-out":"source-over";g.fillStyle=DR.col;g.beginPath();g.arc(p[0],p[1],DR.tool==="eraser"?13:1.6,0,7);g.fill()}}
+function calcDrag(d){const h=d.querySelector(".calch");let s=null;
+ h.onpointerdown=e=>{if(e.target.closest("button"))return;const r=d.getBoundingClientRect();s=[e.clientX-r.left,e.clientY-r.top];h.setPointerCapture(e.pointerId)};
+ h.onpointermove=e=>{if(!s)return;const x=Math.max(4,Math.min(innerWidth-d.offsetWidth-4,e.clientX-s[0])),y=Math.max(4,Math.min(innerHeight-d.offsetHeight-4,e.clientY-s[1]));Object.assign(d.style,{left:x+"px",top:y+"px",right:"auto",bottom:"auto"});CALC.pos=[x,y]};
+ h.onpointerup=h.onpointercancel=()=>{s=null};
+ if(CALC.pos)Object.assign(d.style,{left:CALC.pos[0]+"px",top:CALC.pos[1]+"px",right:"auto",bottom:"auto"})}
 
 /* ================= Parcours personnalisés ================= */
 /* élément : [type, id, niveau]  type : h (titre de partie), g (chapitre du programme), t (thème SEGPA), colo, prog, chrono */
@@ -1715,11 +1794,11 @@ function bilanCode(){const t={};TIDS.forEach((id,i)=>{const s=U.t[id];if(s&&["n1
  const g={};Object.keys(U.t).filter(k=>k.startsWith("g:")).forEach(k=>{const b=themeBest(k);if(b!==null)g[k.slice(2)]=Math.round(b)});
  const o={v:1,p:WHO,g,d:new Date().toISOString().slice(0,10),t,ch:Object.values(U.ch).length?Math.max(...Object.values(U.ch)):0,co:Object.keys(U.co).filter(k=>U.co[k].done),pr:Object.keys(U.pr),q:(U.q||[]).slice(-15).map(x=>[x.q.slice(0,70),x.m,x.ok===undefined?-1:x.ok])};
  return "MM1-"+b64e(JSON.stringify(o))}
-function viewBilan(){
- setDomColor({color:"#2f4161",light:"#E8F0FB"});
+function viewBilan(){setClassTone("bilan");
+ 
  const rows=D.domains.map(d=>`<tr><th colspan="4" style="background:${d.color};color:#fff;border-radius:6px">${d.name}</th></tr>`+d.themes.map(id=>{const s=U.t[id]||{};return `<tr><td>${D.themes[id].title}</td>${["n1","n2","n3"].map(k=>`<td class="n">${pillPct(s[k])}</td>`).join("")}</tr>`}).join("")).join("");
  const chs=Object.entries(U.ch);
- page(`<div class="dhead" style="background:#2f4161"><h1>🏅 ${WHO?`Le bilan de ${esc(WHO)}`:"Mon bilan (mode invité)"}</h1><p>Tes meilleurs scores, enregistrés sur cet appareil.</p></div>
+ page(`${chead("bilan","Activité",`${WHO?`Le bilan de ${esc(WHO)}`:"Mon bilan (mode invité)"}`,`Tes meilleurs scores, enregistrés sur cet appareil.`,OR2.bilan.s)}
  <div class="card"><h2>Leçons et exercices</h2><div class="tscroll"><table class="bl"><thead><tr><th>Thème</th><th>Niv.&nbsp;1</th><th>Niv.&nbsp;2</th><th>Niv.&nbsp;3</th></tr></thead><tbody>${rows}</tbody></table></div></div>
  ${(()=>{const parts=CLASSES.map(c=>{const L=Object.values(CHAPS).filter(x=>x.cls===c.k&&themeBest("g:"+x.id)!==null);if(!L.length)return "";return `<tr><th colspan="2" style="background:#1f5fae;color:#fff;border-radius:6px">${c.n}</th></tr>`+L.map(x=>`<tr><td>${GDOM[x.dom].n} · ${x.title}</td><td class="n">${pillPct(themeBest("g:"+x.id))} ${"★".repeat(starsOf("g:"+x.id))}</td></tr>`).join("")}).join("");
   return `<div class="card"><h2>Programme complet (CM1 → 3e)</h2>${parts?`<div class="tscroll"><table class="bl"><thead><tr><th>Chapitre</th><th>Meilleur score</th></tr></thead><tbody>${parts}</tbody></table></div>`:`<p class="muted">Tu n'as pas encore travaillé de chapitre du programme complet.</p>`}</div>`})()}
@@ -1732,7 +1811,7 @@ function viewBilan(){
 function copyCode(){copyStr($("#code").textContent,"cpd")}
 function copyStr(s,msg){const ok=()=>$("#"+msg).textContent="Copié ✔";const fb=()=>{const t=document.createElement("textarea");t.value=s;document.body.appendChild(t);t.select();try{document.execCommand("copy");ok()}catch(e){}t.remove()};try{navigator.clipboard.writeText(s).then(ok,fb)}catch(e){fb()}}
 /* ---------- espace enseignant ---------- */
-function decodeCodes(txt){const out={};const add=o=>{if(o&&o.p){if(!out[o.p]||out[o.p].d<=o.d)out[o.p]=o}};
+function decodeCodes(txt){const out={};const add=o=>{if(o&&o.p){const k=String(o.p).toLowerCase();if(!out[k]||out[k].d<=o.d)out[k]=o}};
  (txt.match(/MM1-[A-Za-z0-9_-]+/g)||[]).forEach(c=>{try{add(JSON.parse(b64d(c.slice(4))))}catch(e){}});
  shortCodes(txt.replace(/MM1-[A-Za-z0-9_-]+/g," "),"B").forEach(c=>add(bilanFromShort(c)));
  return Object.values(out).sort((a,b)=>a.p.localeCompare(b.p))}
@@ -1740,9 +1819,9 @@ const best3=a=>a?Math.max(...a.filter(x=>x>=0)):null;
 function profRows(list){return list.map(o=>{const bt=TIDS.map((id,i)=>o.t[i]?best3(o.t[i]):null);
  const dom=D.domains.map(d=>{const v=d.themes.map(id=>bt[TIDS.indexOf(id)]).filter(x=>x!==null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null});
  return {o,bt,dom,ok:bt.filter(x=>x!==null&&x>=60).length}})}
-function viewProf(){
+function viewProf(){setClassTone("prof");
  const saved=LS.get("mm_prof")||"";
- page(`<div class="dhead" style="background:#2f4161"><h1>Espace enseignant</h1><p>Colle ici les codes bilan envoyés par les élèves (un ou plusieurs, dans n'importe quel ordre).</p></div>
+ page(`${chead("prof","Enseignant",`Espace enseignant`,`Colle ici les codes bilan envoyés par les élèves (un ou plusieurs, dans n'importe quel ordre).`,FOX)}
  <div class="card"><textarea class="code" id="codes" placeholder="B-XXXX-XXXX… (un code par ligne)">${esc(saved)}</textarea><div class="row"><button class="btn" onclick="profShow()">Afficher le bilan de la classe</button><button class="btn sec sm" onclick="if(okAsk('Effacer tous les codes collés ?')){$('#codes').value='';LS.del('mm_prof');profShow()}">Tout effacer</button></div><p class="muted" style="margin-top:8px">Si un élève envoie plusieurs codes, seul le plus récent est gardé. Les codes restent enregistrés sur cet appareil.</p></div><div id="res"></div>${pcProfCard()}`,true);
  if(saved)profShow();
 }
@@ -1767,9 +1846,9 @@ function profTable(sep){const R=profRows(decodeCodes($("#codes").value));const l
 function profCopy(){const t=profTable("\t");try{navigator.clipboard.writeText(t).then(()=>$("#pcp").textContent="Copié ✔ : colle-le dans ton tableur.")}catch(e){$("#pcp").textContent="Copie impossible : utilise le CSV."}}
 function profCSV(){const b=new Blob(["﻿"+profTable(";")],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="mathmalin_bilan_classe.csv";a.click()}
 /* ---------- fiches à imprimer ---------- */
-function viewPrintList(){
- setDomColor({color:"#2f4161",light:"#E8F0FB"});
- page(`<div class="dhead" style="background:#2f4161"><h1>🖨️ Fiches à imprimer</h1><p>Pour faire les activités sur papier. Chaque impression crée de nouveaux calculs.</p></div>
+function viewPrintList(){setClassTone("chrono");
+ 
+ page(`${chead("chrono","Imprimer",`Fiches à imprimer`,`Pour faire les activités sur papier. Chaque impression crée de nouveaux calculs.`,OR2.colo.s)}
  <div class="card"><h2>Coloriages magiques</h2><p class="muted">Niveau :</p><div class="chips" id="plv">${CLEV.map((l,i)=>`<button class="chip${i===0?" on":""}" data-k="${l.k}">${l.n}</button>`).join("")}</div>
  <div class="tl" style="margin-top:12px">${PICS.map((p,i)=>`<div class="th" style="cursor:default"><span class="num" style="background:#d6457a">${i+1}</span><span class="tx">${p.n}</span><button class="btn sm" onclick="coloPrint('${p.id}',$('#plv .on').dataset.k,false)">Fiche</button><button class="btn sec sm" onclick="coloPrint('${p.id}',$('#plv .on').dataset.k,true)">+ corrigé</button></div>`).join("")}</div></div>
  <div class="card"><h2>Programmes de construction</h2><div class="tl">${PROGS.map((p,i)=>`<div class="th" style="cursor:default"><span class="num" style="background:#6a3fc1">${i+1}</span><span class="tx">${p.n}<br><small class="muted">${p.lev}</small></span><button class="btn sm" onclick="progPrint('${p.id}')">Imprimer</button></div>`).join("")}</div></div>`);
