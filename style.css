@@ -296,3 +296,15 @@ body{background:#efe6d6}
 .sect{color:#5a4128}
 @media (max-width:520px){.ptiles{grid-template-columns:1fr 1fr;gap:10px}.ptiles.c{gap:8px}.ptile{padding:10px}.ptile.c .pi svg{width:62px;height:62px}.ptile.c b{font-size:24px}.ptile .pi svg{width:50px;height:50px}.ptile b{font-size:15px}.ptile small{font-size:12px}}
 body{background:#e7d6b8 url("papier.jpg") repeat;background-size:512px}
+
+/* ---- pages de classe (ton de la classe) ---- */
+.chead{display:flex;align-items:center;gap:16px;background:#fffaf0;border-radius:18px;padding:14px 18px;margin-bottom:16px;border-top:8px solid var(--hc);
+ box-shadow:2px 3px 7px rgba(90,60,20,.2);background-image:linear-gradient(225deg,#e3d3b5 0,#e3d3b5 18px,transparent 18px)}
+.chead .cho{line-height:0;flex-shrink:0}.chead .cho svg{width:76px;height:76px;filter:drop-shadow(2px 3px 2px rgba(90,60,20,.3))}
+.chead .kick{margin:0;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--hc)}
+.chead h1{margin:2px 0 0;color:var(--hc);font-size:26px;line-height:1.2}.chead p{margin:4px 0 0;color:#5a4128}
+.th{background:#fffaf0;border:0;box-shadow:2px 3px 6px rgba(90,60,20,.18)}
+.th:hover{box-shadow:3px 5px 10px rgba(90,60,20,.26);border:0}
+.tnav button{background:#fffaf0;border-color:var(--dcl);color:var(--dc)}
+.tnav button.on{background:var(--dc);border-color:var(--dc);color:#fff}
+@media (max-width:520px){.chead{padding:12px 14px;gap:12px}.chead .cho svg{width:56px;height:56px}.chead h1{font-size:21px}}
