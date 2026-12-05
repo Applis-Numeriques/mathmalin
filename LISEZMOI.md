@@ -3,7 +3,6 @@
 ## Contenu du dossier
 - `index.html` : la page de l'application
 - `app.js` : le fonctionnement (leçons, exercices, défi chrono, coloriages, programmes, bilans)
-- `data.js` : les 22 leçons et exercices repris des parcours Éléa
 - `style.css`, `Lexend.ttf` : l'apparence et la police
 - `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png` : pour installer l'appli sur téléphone ou tablette et l'utiliser hors connexion
 
@@ -31,18 +30,29 @@ Remplacer les fichiers dans le dépôt. Les appareils récupèrent la nouvelle v
 - Tout fonctionne hors connexion : il n'y a pas d'intelligence artificielle, seulement une liste de sujets et de mots-clés (fichier `app.js`, partie « Base de connaissances du renard »).
 - Les 15 dernières questions de chaque élève sont incluses dans son code bilan. Dans l'Espace enseignant, tu vois les questions « non comprises » et celles pour lesquelles le rappel n'a « pas aidé » : ce sont des blocages à reprendre en classe.
 
-## Programme complet (version 3 : cycles 3 et 4)
-- L'accueil propose les classes CM1, CM2, 6e, 5e, 4e et 3e (102 chapitres : 54 au cycle 3, 48 au cycle 4).
-- Le renard propose aussi les chapitres du programme complet qui correspondent à la question.
-- Nouveau logo : renard « origami ».
+## Affichage tablette / ordinateur et téléphone
+- L'appli est pensée d'abord pour la tablette et l'ordinateur (affichage horizontal) : accueil sur deux colonnes, leçons en deux colonnes, question à gauche et réponse à droite.
+- Elle reste compatible téléphone (affichage vertical, une colonne).
+- Par défaut, l'affichage se choisit tout seul selon la largeur de l'écran. Deux boutons dans la barre du haut (un téléphone et un ordinateur) permettent de forcer l'affichage si la mise en page ne convient pas. Le choix est gardé sur l'appareil.
+- Le changement d'affichage ne recharge rien : un exercice en cours n'est jamais perdu.
+
+## Programme complet (version 4 : cycles 2 et 3, du CP à la 6e)
+- L'accueil propose les classes CP, CE1, CE2 (cycle 2) et CM1, CM2, 6e (cycle 3) : 105 chapitres (51 au cycle 2, 54 au cycle 3).
+- Le cycle 4 (5e, 4e, 3e) a été retiré, ainsi que les thèmes SEGPA (l'ancien fichier `data.js` n'est plus utilisé : il peut être supprimé du dépôt).
+- Leçons de conversion (CM1 longueurs, CM1 masses et contenances, CM2 conversions, CM2 et 6e aires) : un tableau de conversion avec des exemples (chiffre des unités et virgule rouge dans l'unité de départ, nouvelle unité encadrée en vert, 0 ajoutés en orange).
+- Le cycle 2 suit le programme de mathématiques publié au BO n° 41 du 31 octobre 2024 (nombres jusqu'à 100 au CP, 1 000 au CE1, 10 000 au CE2 ; fractions à partir du CE1 ; organisation et gestion des données).
+- Domaines du cycle 2 : Nombres et calculs, Grandeurs et mesures, Espace et géométrie, Organisation et gestion des données.
 - Chaque chapitre : leçon à découvrir (mots cachés), puis 3 niveaux de 8 questions générées au hasard : les questions changent à chaque essai.
-- Le code bilan contient aussi les chapitres du programme travaillés ; l'espace enseignant les affiche.
-- Coloriage magique : deux niveaux en plus (Priorités, Expert) et 4 grands dessins 12 × 12.
-- Programmes de construction : 7 programmes « Expert (6e) » (médiatrice, cercle circonscrit, symétrie axiale, bissectrice, triangle isocèle dans un cercle, parallélogramme par ses diagonales, rectangle penché).
-- Le fichier MathMalin_test.html contient toute l'appli dans un seul fichier, pour la tester sans la mettre en ligne (non installable).
+- Lecture à voix haute (cycle 2) : un bouton « 🔊 Écouter » lit chaque question et ses réponses possibles, un bouton 🔊 lit chaque partie de la leçon et chaque correction, et le mot découvert dans une leçon est prononcé. La voix est celle de l'appareil (une voix française doit être installée) et fonctionne hors connexion.
+- Au cycle 2, la calculatrice n'est pas proposée dans les chapitres (le brouillon reste disponible). La calculatrice du cycle 3 n'a plus les touches du collège (sin, cos, tan, racine, puissances).
+- Activités : nouveau niveau « Débutant » au coloriage magique (additions et soustractions jusqu'à 20), deux calculs « jusqu'à 20 » dans le défi chrono, trois programmes de construction « Débutant » (le chemin en escalier, le triangle, le drapeau). Le niveau « Priorités » du coloriage (notion de 5e) n'est plus proposé.
+- Le renard reconnaît aussi les questions du cycle 2 (dizaines, retenue, soustraction posée, heure, calendrier, doubles et moitiés, pair et impair, centimes, règle, gauche et droite).
+- Parcours d'exemple : « Bilan cycle 2 » (remplace « Révision brevet ») et « Bilan cycle 3 ».
+- Mode Exploration : il couvre maintenant du CP à la 6e ; le code classe permet de choisir les classes de CP à 6e.
+- Les codes bilan et de parcours déjà distribués restent lisibles : les chapitres retirés sont simplement ignorés.
 
 ## Parcours personnalisés
-- Accueil, « Mes parcours » : deux exemples (Bilan cycle 3, Révision brevet) et les parcours ajoutés par l'élève (bouton « Ajouter un parcours » + code MMP1-…).
+- Accueil, « Mes parcours » : deux exemples (Bilan cycle 2, Bilan cycle 3) et les parcours ajoutés par l'élève (bouton « Ajouter un parcours » + code MMP1-…).
 - Espace enseignant, « Parcours personnalisés » : créer, modifier, dupliquer (y compris les exemples), supprimer, partager (code ou lien direct …#/pi/CODE).
 - Un parcours mélange des chapitres de toutes les classes, des coloriages (avec le niveau), des constructions et le défi chrono, avec des titres de partie.
 - Les parcours créés sont enregistrés sur l'appareil de l'enseignant ; le code contient tout le parcours.
@@ -50,7 +60,7 @@ Remplacer les fichiers dans le dépôt. Les appareils récupèrent la nouvelle v
 
 ## Codes courts
 - Code bilan : B-XXXX-XXXX… (environ 15 caractères pour un élève qui débute, environ 40 avec une dizaine de thèmes ou chapitres). Le code complet (avec les questions au renard) reste disponible sous « Code complet ».
-- Code de parcours : P-XXXX-… (environ 13 caractères pour 5 étapes sans nom ; le nom et les titres libres allongent le code). Les exemples intégrés ont un code de 3 caractères (Révision brevet : P-4WX).
+- Code de parcours : P-XXXX-… (environ 13 caractères pour 5 étapes sans nom ; le nom et les titres libres allongent le code). Les exemples intégrés ont un code de 3 caractères.
 - Alphabet sans 0, O, 1, I, L ; tirets, espaces et minuscules acceptés ; le dernier caractère détecte les fautes de frappe.
 - Les anciens codes (MM1-…, MMP1-…) restent acceptés.
 - Pour garder les codes valables d'une version à l'autre : ajouter les nouveaux chapitres, dessins et programmes à la fin des listes, sans changer l'ordre des anciens.

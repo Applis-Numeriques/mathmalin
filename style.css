@@ -382,3 +382,124 @@ main .card h2{color:var(--dc)}
 @media (max-width:759px){.xwrap.l .xhead{top:6px;left:6px;right:6px}.xwrap.l .xhead small{display:none}.xwrap.l .xhead b{font-size:13px}.xwrap.l .xhead>div:first-child{padding:4px 9px;border-top-width:3px;border-radius:10px}.xwrap.l .xbtns{gap:4px}.xwrap.l .xbtns button{min-width:34px;min-height:34px;font-size:13px;border-radius:9px}.xwrap.l .xmap{border-radius:12px}}
 .xhead small,.xbtns button{white-space:nowrap}
 @media (max-width:420px){.xhead small{font-size:11px}.xbtns button{min-width:40px;padding:0 6px}}
+/* lecture à voix haute (cycle 2) */
+button.say{font:inherit;font-weight:700;font-size:15px;border:2px solid var(--ora);background:var(--oral);color:#7A3B00;border-radius:999px;padding:4px 12px;margin:0 0 8px 8px;cursor:pointer;min-height:36px;vertical-align:middle}
+button.say.sm{font-size:16px;padding:0 8px;min-height:30px;margin:0 0 0 8px;line-height:1.6}
+button.say.on{background:var(--ora);color:#fff;animation:saypulse 1s ease-in-out infinite}
+@keyframes saypulse{50%{transform:scale(1.08)}}
+@media print{button.say{display:none!important}}
+/* tableaux de conversion des leçons */
+table.ctab th{font-size:14px}
+table.ctab td{height:38px;font-weight:700}
+table.ctab td.z,.zz{color:#e2701b}
+table.ctab .vg{color:#B42318;font-weight:800;font-size:24px;line-height:0}
+table.ctab td.t{box-shadow:inset 0 0 0 3px #2e8540}
+table.ctab td.cap{font-size:16px;font-weight:400;text-align:left;padding:4px 8px 10px;border-left:0;border-right:0;height:auto}
+
+/* ====== AFFICHAGE PAYSAGE / PORTRAIT (généré) ====== */
+/* ---------- choix de l'affichage (barre du haut) ---------- */
+.lay{display:flex;gap:2px;background:rgba(255,255,255,.12);border-radius:999px;padding:3px}
+.lay button{border:0;background:none;color:#c9d4e6;width:40px;height:34px;border-radius:999px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.lay button:hover{color:#fff}
+.lay button:focus-visible{outline:3px solid #ffb067;outline-offset:1px}
+html.lay-p .lay .lp,html.lay-l .lay .ll{background:#fff;color:var(--navy)}
+.top .who{max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:480px){.top{gap:6px;padding:8px 10px}.top .logo{font-size:18px}.top .logo svg{width:32px;height:32px}.top .who .wl{display:none}.lay button{width:34px}}
+@media (max-width:360px){.top .logo span{display:none}}
+@media print{.lay{display:none!important}}
+
+/* ---------- affichage horizontal : tablette et ordinateur ---------- */
+html.lay-l main{max-width:1180px;padding:22px 24px 34px}
+html.lay-l .htop{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:stretch;margin-bottom:4px}
+html.lay-l .htop .hero{margin:0}
+html.lay-l .htop .xban{margin:0;min-height:0;height:100%}
+html.lay-l .cycs{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+html.lay-l .ptiles{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+html.lay-l .ptiles.c{grid-template-columns:repeat(3,1fr)}
+html.lay-l .tl{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+html.lay-l .card.lesson{columns:2;column-gap:36px;column-rule:1px solid var(--bluel)}
+html.lay-l .card.lesson>h1{column-span:all}
+html.lay-l .card.lesson>section.ls{break-inside:avoid;display:block}
+html.lay-l .card.qcard{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:32px;grid-auto-flow:row dense;align-items:start}
+html.lay-l .card.qcard>*{grid-column:1/-1}
+html.lay-l .card.qcard>.q{grid-column:1;grid-row:span 8;font-size:22px;margin:0}
+html.lay-l .card.qcard>.q~*{grid-column:2}
+html.lay-l .card.qcard>.tag,html.lay-l .card.qcard>.say{justify-self:start}
+html.lay-l .card.qcard .row{margin-top:0}
+html.lay-l .card.qcard .opts button{font-size:20px}
+html.lay-l .card.qcard .ans{font-size:22px}
+html.lay-l .levels .lv{padding:18px}
+
+/* ---------- affichage téléphone choisi sur un grand écran : colonne étroite ---------- */
+html.lay-pf main{max-width:440px;padding:14px 12px 26px}
+html.lay-pf body{background-color:#e9e4da}
+html.lay-pf main,html.lay-pf footer.app{background:transparent}
+@media (max-width:999px){html.lay-l .htop,html.lay-l .cycs{grid-template-columns:1fr}html.lay-l .htop .xban{min-height:150px}html.lay-l .cycs{gap:0}}
+
+/* règles « petits écrans » recopiées pour l'affichage téléphone sur grand écran */
+html.lay-pf .pwrap{grid-template-columns:1fr}
+html.lay-pf table.dt{font-size:14px}
+html.lay-pf table.dt th,html.lay-pf table.dt td{padding:4px 6px}
+html.lay-pf .steps,html.lay-pf .levels{grid-template-columns:1fr}
+html.lay-pf .big{font-size:34px}
+html.lay-pf .tiles{gap:10px}
+html.lay-pf .tile{min-height:108px;padding:14px 12px}
+html.lay-pf .tile b{font-size:16px;padding-right:30px}
+html.lay-pf .tile .ic{font-size:30px;top:6px;right:6px}
+html.lay-pf .tile.act .ic{font-size:26px}
+html.lay-pf .legend span{font-size:13px;padding:3px 8px}
+html.lay-pf .hero{padding:16px}
+html.lay-pf .hero h1{font-size:24px}
+html.lay-pf .hero svg{width:62px;height:62px}
+html.lay-pf h1{font-size:24px}
+html.lay-pf .calc{font-size:42px}
+html.lay-pf .errs{columns:1}
+html.lay-pf .fab b{display:none}
+html.lay-pf .fab{padding:6px}
+html.lay-pf .msg .bub{font-size:15px}
+html.lay-pf .msg .av{width:32px;height:32px}
+html.lay-pf .msg .av svg{width:24px;height:24px}
+html.lay-pf .msg{gap:6px}
+html.lay-pf .card.chat{padding:12px}
+html.lay-pf .ctile b{font-size:24px}
+html.lay-pf .ctiles{gap:8px}
+html.lay-pf .pced{grid-template-columns:1fr}
+html.lay-pf .ori.c{width:38px;height:38px}
+html.lay-pf .tile .ic.o{width:44px;height:44px}
+html.lay-pf .ori.c{width:44px;height:44px;padding:5px}
+html.lay-pf .tile .ic.o{width:50px;height:50px;padding:6px}
+html.lay-pf .tile .ic.o{position:static;width:44px;height:44px;padding:5px;margin-bottom:8px}
+html.lay-pf .tile:has(.ic.o) b{padding-right:0}
+html.lay-pf .ptiles{grid-template-columns:1fr 1fr;gap:10px}
+html.lay-pf .ptiles.c{gap:8px}
+html.lay-pf .ptile{padding:10px}
+html.lay-pf .ptile.c .pi svg{width:62px;height:62px}
+html.lay-pf .ptile.c b{font-size:24px}
+html.lay-pf .ptile .pi svg{width:50px;height:50px}
+html.lay-pf .ptile b{font-size:15px}
+html.lay-pf .ptile small{font-size:12px}
+html.lay-pf .chead{padding:12px 14px;gap:12px}
+html.lay-pf .chead .cho svg{width:56px;height:56px}
+html.lay-pf .chead h1{font-size:21px}
+html.lay-pf .tools button b{display:none}
+html.lay-pf .tools button{padding:8px 12px}
+html.lay-pf .calc{right:12px;bottom:78px}
+html.lay-pf .drh b{display:none}
+html.lay-pf .ckeys button{min-height:38px;font-size:16px}
+html.lay-pf .ckeys{gap:5px}
+html.lay-pf .cscr{min-height:54px;padding:6px 10px}
+html.lay-pf #cres{font-size:21px}
+html.lay-pf .calc{padding:8px}
+html.lay-pf .xban{min-height:120px}
+html.lay-pf .xban .xbt b{font-size:22px}
+html.lay-pf .xban .xbf svg{width:56px;height:62px}
+html.lay-pf .xhead b{font-size:16px}
+html.lay-pf .xwrap.l .xhead{top:6px;left:6px;right:6px}
+html.lay-pf .xwrap.l .xhead small{display:none}
+html.lay-pf .xwrap.l .xhead b{font-size:13px}
+html.lay-pf .xwrap.l .xhead>div:first-child{padding:4px 9px;border-top-width:3px;border-radius:10px}
+html.lay-pf .xwrap.l .xbtns{gap:4px}
+html.lay-pf .xwrap.l .xbtns button{min-width:34px;min-height:34px;font-size:13px;border-radius:9px}
+html.lay-pf .xwrap.l .xmap{border-radius:12px}
+html.lay-pf .xhead small{font-size:11px}
+html.lay-pf .xbtns button{min-width:40px;padding:0 6px}
