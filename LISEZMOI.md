@@ -33,20 +33,18 @@ Remplacer les fichiers dans le dépôt. Les appareils récupèrent la nouvelle v
 
 ## Programme complet (version 3 : cycles 3 et 4)
 - L'accueil propose les classes CM1, CM2, 6e, 5e, 4e et 3e (102 chapitres : 54 au cycle 3, 48 au cycle 4).
-- En 5e, chaque domaine rappelle aussi les thèmes du parcours SEGPA qui correspondent.
 - Le renard propose aussi les chapitres du programme complet qui correspondent à la question.
 - Nouveau logo : renard « origami ».
 - Chaque chapitre : leçon à découvrir (mots cachés), puis 3 niveaux de 8 questions générées au hasard : les questions changent à chaque essai.
-- Le parcours 5e SEGPA (22 thèmes) reste à part, dans « Mon parcours ».
 - Le code bilan contient aussi les chapitres du programme travaillés ; l'espace enseignant les affiche.
 - Coloriage magique : deux niveaux en plus (Priorités, Expert) et 4 grands dessins 12 × 12.
 - Programmes de construction : 7 programmes « Expert (6e) » (médiatrice, cercle circonscrit, symétrie axiale, bissectrice, triangle isocèle dans un cercle, parallélogramme par ses diagonales, rectangle penché).
 - Le fichier MathMalin_test.html contient toute l'appli dans un seul fichier, pour la tester sans la mettre en ligne (non installable).
 
 ## Parcours personnalisés
-- Accueil, « Mes parcours » : deux exemples (Parcours 5e SEGPA, Révision brevet) et les parcours ajoutés par l'élève (bouton « Ajouter un parcours » + code MMP1-…).
+- Accueil, « Mes parcours » : deux exemples (Bilan cycle 3, Révision brevet) et les parcours ajoutés par l'élève (bouton « Ajouter un parcours » + code MMP1-…).
 - Espace enseignant, « Parcours personnalisés » : créer, modifier, dupliquer (y compris les exemples), supprimer, partager (code ou lien direct …#/pi/CODE).
-- Un parcours mélange des chapitres de toutes les classes, des thèmes SEGPA, des coloriages (avec le niveau), des constructions et le défi chrono, avec des titres de partie.
+- Un parcours mélange des chapitres de toutes les classes, des coloriages (avec le niveau), des constructions et le défi chrono, avec des titres de partie.
 - Les parcours créés sont enregistrés sur l'appareil de l'enseignant ; le code contient tout le parcours.
 - « Progression dans un parcours » : après avoir collé les codes bilan, tableau élève × étape.
 
@@ -56,3 +54,15 @@ Remplacer les fichiers dans le dépôt. Les appareils récupèrent la nouvelle v
 - Alphabet sans 0, O, 1, I, L ; tirets, espaces et minuscules acceptés ; le dernier caractère détecte les fautes de frappe.
 - Les anciens codes (MM1-…, MMP1-…) restent acceptés.
 - Pour garder les codes valables d'une version à l'autre : ajouter les nouveaux chapitres, dessins et programmes à la fin des listes, sans changer l'ordre des anciens.
+
+
+## Mode Exploration (nouveau)
+- Accès : bandeau « Exploration » sur l'accueil (nécessite un pseudo).
+- Test de départ de 10 questions adaptatives, ou choix direct de la classe.
+- Mondes de 10 étapes (5 questions chacune), la 10e est un défi qui mélange les notions du monde.
+- 3 bonnes réponses minimum pour valider une étape ; pas de vies ni de chrono.
+- Les notions ratées reviennent en révision 2 mondes plus tard (🔁).
+- Fin de monde : badge, accessoire (ou nouveau renard tous les 4 mondes), question « Facile / Moyen / Difficile » qui ajuste le monde suivant.
+- 10 mondes : la vallée verte, le canyon orange, les cimes glacées, l'archipel, la forêt d'automne, le désert, la ville la nuit, la jungle, le volcan, l'espace. Ils reviennent ensuite avec un numéro (II, III…).
+- Espace enseignant : création d'un code classe C-XXXX (classes autorisées, calculatrice et brouillon activés ou non). L'élève le tape dans Exploration › ⚙️ Réglages.
+- Le code bilan contient le monde atteint et le niveau ; ils apparaissent dans le tableau enseignant.
