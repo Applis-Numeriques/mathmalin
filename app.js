@@ -2017,13 +2017,14 @@ const PCK={
 const pcItems=p=>p.it.filter(x=>x[0]!=="h"&&PCK[x[0]]&&PCK[x[0]].ok(x));
 function pcProgress(p){const L=pcItems(p);return [L.filter(x=>PCK[x[0]].st(x)>0).length,L.length]}
 function pcTile(p){const [a,n]=pcProgress(p);return ptile(OR2[p.id]?p.id:"custom",esc(p.n),`${a} / ${n} étapes réussies`,p.go||"#/pc/"+p.id,0,a,n)}
+CPAL.parcours=["#d8f3f0","#a8e3dc","#6cc9bf","#3aa89c","#16796f"];
 function viewParcours(id){
- const p=pcFind(id);if(!p)return go("#/");setDomColor({color:p.c||"#0b7a86",light:"#EEF3F9"});
+ const p=pcFind(id);if(!p)return go("#/");setClassTone("parcours");
  const [a,n]=pcProgress(p);let k=0;
  const body=p.it.map(x=>{if(x[0]==="h")return `<div class="sect" style="margin-top:16px">${esc(x[1])}</div>`;const K=PCK[x[0]];if(!K||!K.ok(x))return "";k++;const s=K.st(x),b=K.best?K.best(x):null;
-  return `<button class="th" onclick="go('${K.go(x)}')"><span class="num" style="background:${K.col(x)}">${k}</span><span class="tx">${K.lab(x)}${b!==null&&b!==undefined?`<br><small class="muted">Meilleur score : ${Math.round(b)}&nbsp;%</small>`:""}</span><span class="st">${"★".repeat(s)}<span class="o">${"★".repeat(3-s)}</span></span></button>`}).join("");
+  return `<button class="th" onclick="go('${K.go(x)}')"><span class="num">${k}</span><span class="tx">${K.lab(x)}${b!==null&&b!==undefined?`<br><small class="muted">Meilleur score : ${Math.round(b)}&nbsp;%</small>`:""}</span><span class="st">${"★".repeat(s)}<span class="o">${"★".repeat(3-s)}</span></span></button>`}).join("");
  const mine=(U.ps||[]).some(q=>q.id===p.id);
- page(`<div class="dhead" style="background:${p.c||"#0b7a86"}"><p style="margin:0;font-size:13px;font-weight:700;letter-spacing:.06em">PARCOURS</p><h1>${esc(p.n)}</h1><p>${esc(p.d||"")}</p><div class="bar" style="margin-top:10px;background:rgba(255,255,255,.3);height:8px;border-radius:5px;overflow:hidden"><i style="display:block;height:100%;background:#fff;width:${n?a/n*100:0}%"></i></div><p style="margin-top:6px;font-size:14px">${a} / ${n} étapes réussies</p></div>
+ page(`${chead("parcours",`Parcours · ${a} / ${n} étape${n>1?"s":""} réussie${n>1?"s":""}`,esc(p.n),`${esc(p.d||"")}<span class="pbar" style="display:block;margin-top:8px"><i style="width:${n?a/n*100:0}%;background:#3aa89c"></i></span>`,(OR2[p.id]||OR2.custom).s)}
  <div class="tl">${body}</div>${mine?`<div class="row" style="justify-content:center;margin-top:18px"><button class="btn sec sm" onclick="pcRemove('${p.id}')">Retirer ce parcours de mon accueil</button></div>`:""}`);
 }
 function pcRemove(id){if(!okAsk("Retirer ce parcours ? Tes scores sont gardés."))return;U.ps=(U.ps||[]).filter(p=>p.id!==id);saveU();go("#/")}

@@ -416,7 +416,8 @@ html.lay-l .htop .xban{margin:0;min-height:0;height:100%}
 html.lay-l .cycs{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 html.lay-l .ptiles{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 html.lay-l .ptiles.c{grid-template-columns:repeat(3,1fr)}
-html.lay-l .tl{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+html.lay-l .tl{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+html.lay-l .tl>.sect{grid-column:1/-1;margin-bottom:0}
 html.lay-l .card.lesson{columns:2;column-gap:36px;column-rule:1px solid var(--bluel)}
 html.lay-l .card.lesson>h1{column-span:all}
 html.lay-l .card.lesson>section.ls{break-inside:avoid;display:block}
