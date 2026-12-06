@@ -437,6 +437,46 @@ html.lay-pf body{background-color:#e9e4da}
 html.lay-pf main,html.lay-pf footer.app{background:transparent}
 @media (max-width:999px){html.lay-l .htop,html.lay-l .cycs{grid-template-columns:1fr}html.lay-l .htop .xban{min-height:150px}html.lay-l .cycs{gap:0}}
 
+/* ---------- leçons enrichies ---------- */
+.frs{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 2px;font-weight:700}
+.frs>span{padding:0 3px}.frs>span:first-child{border-bottom:2px solid currentColor}
+.q .frs,.opts .frs{font-size:1.05em}
+.att{border:2px solid #d92d20;background:#fdecea;border-radius:14px;padding:12px 16px;margin:8px 0;font-size:16.5px}
+ol.lsteps{margin:8px 0;padding-left:0;list-style:none;counter-reset:st}
+ol.lsteps li{counter-increment:st;position:relative;padding:6px 0 6px 40px;margin:2px 0}
+ol.lsteps li::before{content:counter(st);position:absolute;left:0;top:4px;width:28px;height:28px;border-radius:50%;background:var(--dc,#1f5fae);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px}
+.lrow{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin:8px 0}
+.lrow>div{flex:1 1 200px;min-width:0}
+table.ltab{margin:8px 0}table.ltab th,table.ltab td{padding:6px 10px;font-size:16px}
+table.pose{border-collapse:collapse;font-size:22px;font-weight:700;margin:6px 0;font-variant-numeric:tabular-nums}
+table.pose td{width:24px;height:30px;text-align:center;padding:0 1px;position:relative}
+table.pose tr.car td{font-size:13px;color:#B42318;height:16px;vertical-align:bottom}
+table.pose tr.ln td{border-bottom:2.5px solid #1f2a3a}
+table.pose tr.res td{color:#1f5fae}
+table.pose .cr{color:#B42318;font-size:12px;font-weight:800}
+table.pose sub.cr{position:absolute;left:-2px;bottom:-2px}
+table.pose.dv tr.ln td{border-bottom:none}
+table.pose.dv tr.ln td:not(:empty){border-bottom:2.5px solid #1f2a3a}
+table.pose.dv tr.rs td:not(:empty){color:#B42318}
+.potence{display:inline-flex;align-items:flex-start;gap:0;margin:6px 0;font-variant-numeric:tabular-nums}
+.potence .pr{border-left:3px solid #1f2a3a;padding-left:10px;font-size:22px;font-weight:700}
+.potence .dvr{border-bottom:3px solid #1f2a3a;padding:0 10px 2px 0;height:30px;line-height:30px}
+.potence .qt{color:#1f5fae;padding-top:2px}
+table.ntab th{font-size:12px;padding:4px 3px;font-weight:600}table.ntab th.cl{font-size:13px;font-weight:800;background:#e8eef7}
+table.ntab th.dec,table.ntab td.dec{background:#fff4e5}table.ntab td{font-size:22px;font-weight:700;height:38px;min-width:30px;text-align:center}
+table.ntab .vg{color:#B42318;font-weight:800;font-size:24px;line-height:0}
+.scr{display:inline-flex;flex-direction:column;gap:2px;margin:8px 0;font-size:15px}
+.sb{background:var(--bc);color:#fff;font-weight:700;padding:7px 12px;border-radius:6px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);width:max-content;max-width:100%}
+.sb .sv{background:#fff;color:#1f2a3a;border-radius:999px;padding:0 9px;margin:0 3px;font-weight:700}
+.sb .sc{background:rgba(0,0,0,.18);border-radius:6px;padding:0 8px;margin:0 3px}
+.sbc{display:flex;flex-direction:column}
+.sbc>.sb.hd{border-radius:6px 6px 6px 0}
+.sbc>.in{border-left:16px solid var(--bc);padding:3px 0 3px 4px;display:flex;flex-direction:column;gap:2px;min-height:14px}
+.sbc>.ft{background:var(--bc);height:14px;width:120px;border-radius:0 6px 6px 6px}
+table.ltab{table-layout:auto}table.ltab th{white-space:normal}
+.sb{white-space:normal}
+.lfig{margin:6px 0;max-width:100%;overflow-x:auto}
+
 /* règles « petits écrans » recopiées pour l'affichage téléphone sur grand écran */
 html.lay-pf .pwrap{grid-template-columns:1fr}
 html.lay-pf table.dt{font-size:14px}

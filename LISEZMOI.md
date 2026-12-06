@@ -30,6 +30,11 @@ Remplacer les fichiers dans le dépôt. Les appareils récupèrent la nouvelle v
 - Tout fonctionne hors connexion : il n'y a pas d'intelligence artificielle, seulement une liste de sujets et de mots-clés (fichier `app.js`, partie « Base de connaissances du renard »).
 - Les 15 dernières questions de chaque élève sont incluses dans son code bilan. Dans l'Espace enseignant, tu vois les questions « non comprises » et celles pour lesquelles le rappel n'a « pas aidé » : ce sont des blocages à reprendre en classe.
 
+## Leçons enrichies (version 5)
+- Les leçons du cycle 3 (CM1, CM2, 6e) et les leçons les plus courtes du cycle 2 ont été réécrites : plus d'explications, des méthodes pas à pas, des exemples et des encadrés « Attention » sur les erreurs fréquentes.
+- Nouveaux visuels : opérations posées (addition, soustraction avec retenues, multiplication, division euclidienne posée en potence), tableaux de numération, tableaux de proportionnalité et produit en croix, schémas en barres pour les problèmes, frises pour les durées, figures de géométrie codées (perpendiculaires, médiatrice, triangles, symétrie, cercle), solides, patrons et assemblages de cubes, blocs de programmation façon Scratch, sacs de billes pour les probabilités, plan à l'échelle.
+- Les fractions sont écrites l'une au-dessus de l'autre (numérateur sur le dénominateur), dans les leçons comme dans les questions et les corrections.
+
 ## Affichage tablette / ordinateur et téléphone
 - L'appli est pensée d'abord pour la tablette et l'ordinateur (affichage horizontal) : accueil sur deux colonnes, leçons en deux colonnes, question à gauche et réponse à droite.
 - Elle reste compatible téléphone (affichage vertical, une colonne).

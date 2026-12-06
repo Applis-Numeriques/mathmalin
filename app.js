@@ -1245,6 +1245,510 @@ CHAP("ce2-donnees","CE2","O","Tableaux et diagrammes",[
  ["L'échelle","Sur ce diagramme, chaque graduation vaut [[5]] : je lis les nombres en comptant de 5 en 5."],
  ["Tableau à double entrée","Pour trouver un total, j'ajoute les nombres de la [[ligne]] ou de la colonne."]],
  [["Diagrammes avec une échelle",[c2Barres(50)]],["Tableaux à double entrée",[c2Tableau(true)]],["Tout mélangé",[c2Barres(50),c2Tableau(true)]]]);
+/* ================= Outils visuels des leçons ================= */
+/* fractions écrites l'une au-dessus de l'autre (le texte « n/d » est gardé pour la lecture à voix haute) */
+const FRS=(n,d)=>`<span class="frs" data-f="${n}/${d}"><span>${n}</span><span>${d}</span></span>`;
+const NUMF="\\d{1,3}(?:[ \\u202f\\u00a0]\\d{3})+(?!\\d)|\\d+";
+const FRRE=new RegExp(`(^|[^\\d,\\/\\w])(${NUMF}|…|\\.\\.\\.)\\/(${NUMF})(?![\\d\\/,])`,"g");
+function fracify(html){if(!html||html.indexOf("/")<0)return html;
+ return String(html).split(/(<svg[\s\S]*?<\/svg>|<[^>]+>)/).map(p=>p.startsWith("<")?p:p.replace(FRRE,(m,pre,n,d)=>pre+FRS(n,d))).join("")}
+/* boîtes */
+const ATT=s=>`<div class="att">⚠️ ${s}</div>`;
+const STEPS=L=>`<ol class="lsteps">${L.map(x=>`<li>${x}</li>`).join("")}</ol>`;
+const ROW=(...c)=>`<div class="lrow">${c.map(x=>`<div>${x}</div>`).join("")}</div>`;
+const TAB=(head,rows,o={})=>`<div style="overflow-x:auto"><table class="num ltab">${head?`<thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead>`:""}<tbody>${rows.map(r=>`<tr>${r.map((c,i)=>i===0&&o.rh?`<th>${c}</th>`:`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+
+/* ---------- opérations posées ---------- */
+function poseOp(op,a,b){/* addition, soustraction, multiplication par un nombre à 1 ou 2 chiffres */
+ const A=String(a),B=String(b);let res,carry=[],parts=[];
+ if(op==="+"){res=String(a+b);let c=0;for(let i=0;i<Math.max(A.length,B.length);i++){const s=(+A[A.length-1-i]||0)+(+B[B.length-1-i]||0)+c;c=s>=10?1:0;carry[i+1]=c?"1":""}}
+ if(op==="−"){res=String(a-b);let c=0;for(let i=0;i<A.length;i++){let x=(+A[A.length-1-i])-c-(+B[B.length-1-i]||0);c=x<0?1:0;carry[i]=c?"1":""}}
+ if(op==="×"){res=String(a*b);if(B.length===1){let c=0;for(let i=0;i<A.length;i++){const s=(+A[A.length-1-i])*b+c;c=Math.floor(s/10);carry[i+1]=c?String(c):""}}else{parts=[String(a*(b%10)),String(a*Math.floor(b/10))+"0"]}}
+ const W=Math.max(A.length,B.length+1,res.length,...parts.map(p=>p.length))+0;const cell=(s,k)=>{const r=Array(W).fill("");const t=String(s);for(let i=0;i<t.length;i++)r[W-t.length+i]=t[i];return r};
+ const rows=[];
+ carry=carry.map((v,i)=>i>=A.length?"":v);if(op!=="−"&&carry.some(Boolean)){const r=Array(W).fill("");carry.forEach((v,i)=>{if(v&&W-1-i>=0)r[W-1-i]=v});rows.push(["car",r])}
+ rows.push(["",cell(A)]);
+ const rb=cell(B);rb[W-B.length-1]=op;
+ if(op==="−"&&carry.some(Boolean)){/* retenues de la soustraction : on ajoute 10 en haut et 1 en bas */const r0=rows[rows.length-1][1].slice();carry.forEach((v,i)=>{if(v){const j=W-1-i;r0[j]=`<sup class="cr">1</sup>${r0[j]}`;if(j-1>=0)rb[j-1]=`<sub class="cr">+1</sub>${rb[j-1]===op?"":""}${rb[j-1]}`}});rows[rows.length-1]=["",r0]}
+ rows.push(["ln",rb]);
+ if(parts.length){rows.push(["",cell(parts[0])]);const p2=cell(parts[1]);p2[0]=p2[0]||"+";rows.push(["ln",p2])}
+ rows.push(["res",cell(res)]);
+ return `<table class="pose">${rows.map(([c,r])=>`<tr class="${c}">${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</table>`}
+function poseDiv(a,b){/* division euclidienne posée (potence) */
+ const A=String(a),n=A.length;const steps=[];let i=0,cur=0;do{cur=cur*10+(+A[i]);i++}while(cur<b&&i<n);let e=i-1,q="";
+ for(;;){const k=Math.floor(cur/b),p=k*b,r=cur-p;q+=k;steps.push({p,r,e});if(e>=n-1)break;e++;cur=r*10+(+A[e])}
+ const row=(t,end,cls,minus)=>{const r=Array(n+1).fill("");t=String(t);for(let j=0;j<t.length;j++)r[end-t.length+1+j+1]=t[j];if(minus)r[end-t.length+1]="−";return `<tr class="${cls}">${r.map(c=>`<td>${c}</td>`).join("")}</tr>`};
+ let L=row(A,n-1,"dv");steps.forEach((st,k)=>{L+=row(st.p,st.e,"ln",true);L+=k<steps.length-1?row(String(st.r)+A[st.e+1],st.e+1,""):row(st.r,st.e,"rs")});
+ return `<div class="potence"><table class="pose dv">${L}</table><div class="pr"><div class="dvr">${b}</div><div class="qt">${+q}</div></div></div>`}
+
+/* ---------- schémas en barres (problèmes) ---------- */
+function barSchema(parts,total,o={}){/* parts : [[texte, largeur relative, couleur]] */const W=460,sum=parts.reduce((s,p)=>s+p[1],0);let x=10,s="";
+ parts.forEach(([t,w,c])=>{const L=w/sum*(W-20);s+=`<rect x="${x}" y="42" width="${L}" height="40" rx="4" fill="${c||"#cfe3fb"}" stroke="#1f2a3a" stroke-width="2"/><text x="${x+L/2}" y="68" font-size="16" font-weight="700" text-anchor="middle" fill="#1f2a3a">${t}</text>`;x+=L});
+ s+=`<path d="M10 36 Q10 28 18 28 L${W/2-8} 28 Q${W/2} 28 ${W/2} 20 Q${W/2} 28 ${W/2+8} 28 L${W-18} 28 Q${W-10} 28 ${W-10} 36" fill="none" stroke="#e2701b" stroke-width="2.5"/><text x="${W/2}" y="15" font-size="16" font-weight="800" text-anchor="middle" fill="#e2701b">${total}</text>`;
+ return SV(W,90,s,o.lab||"schéma en barres")}
+function barCompare(a,b,la,lb,diff){const W=460,M=Math.max(a[1],b[1]),sc=(W-140)/M;const r=(y,v,c,l)=>`<text x="0" y="${y+26}" font-size="16" font-weight="700" fill="#1f2a3a">${l}</text><rect x="110" y="${y}" width="${v[1]*sc}" height="38" rx="4" fill="${c}" stroke="#1f2a3a" stroke-width="2"/><text x="${110+v[1]*sc/2}" y="${y+25}" font-size="16" font-weight="700" text-anchor="middle">${v[0]}</text>`;
+ const lo=Math.min(a[1],b[1])*sc+110,hi=M*sc+110;return SV(W,112,r(6,a,"#cfe3fb",la)+r(62,b,"#ffd9b0",lb)+`<line x1="${lo}" y1="0" x2="${lo}" y2="108" stroke="#B42318" stroke-dasharray="5 4" stroke-width="2"/><text x="${(lo+hi)/2}" y="${a[1]>b[1]?92:36}" font-size="16" font-weight="800" text-anchor="middle" fill="#B42318">${diff}</text>`,"comparaison")}
+
+/* ---------- proportionnalité ---------- */
+function propTab(r1,r2,l1,l2,k,o={}){/* tableau avec flèche « × k » sur le côté */const n=r1.length,CW=78,W=150+n*CW+130,H=120;let s="";
+ const cell=(x,y,t,hl)=>`<rect x="${x}" y="${y}" width="${CW}" height="40" fill="${hl?"#fff1c2":"#fff"}" stroke="#1f2a3a" stroke-width="1.5"/><text x="${x+CW/2}" y="${y+26}" font-size="18" font-weight="${hl?800:600}" text-anchor="middle" fill="${t==="?"?"#B42318":"#1f2a3a"}">${t}</text>`;
+ s+=`<rect x="0" y="10" width="150" height="40" fill="#e8eef7" stroke="#1f2a3a" stroke-width="1.5"/><text x="8" y="36" font-size="15" font-weight="700">${l1}</text><rect x="0" y="50" width="150" height="40" fill="#e8eef7" stroke="#1f2a3a" stroke-width="1.5"/><text x="8" y="76" font-size="15" font-weight="700">${l2}</text>`;
+ r1.forEach((v,i)=>{s+=cell(150+i*CW,10,v,o.hl&&o.hl.includes(i))+cell(150+i*CW,50,r2[i],o.hl&&o.hl.includes(i))});
+ const X=150+n*CW+12;if(k)s+=`<path d="M${X} 28 C${X+40} 32 ${X+40} 66 ${X} 70" fill="none" stroke="#e2701b" stroke-width="3"/><path d="M${X+8} 62 L${X} 70 L${X+10} 74" fill="none" stroke="#e2701b" stroke-width="3"/><text x="${X+44}" y="55" font-size="18" font-weight="800" fill="#e2701b">${k}</text>`;
+ if(o.top){o.top.forEach(([i,j,t])=>{const x1=150+i*CW+CW/2,x2=150+j*CW+CW/2,c=-8-22*(j-i);s+=`<path d="M${x1} 8 Q${(x1+x2)/2} ${c} ${x2} 6" fill="none" stroke="#2e8540" stroke-width="2.5"/><text x="${(x1+x2)/2}" y="${c/2-2}" font-size="15" font-weight="800" text-anchor="middle" fill="#2e8540" stroke="#fffaf0" stroke-width="4" paint-order="stroke">${t}</text>`})}
+ const tp=o.top?14+11*Math.max(...o.top.map(([i,j])=>j-i)):4;
+ return SV(W,H,`<g transform="translate(4,${tp})">${s}</g>`,"tableau de proportionnalité").replace(`viewBox="0 0 ${W} ${H}"`,`viewBox="0 0 ${W} ${tp+96}"`)}
+function crossProd(a,b,c,l1,l2){/* produit en croix : a → b ; c → ? */const s=`<g font-size="20" font-weight="700" text-anchor="middle">
+ <rect x="130" y="10" width="90" height="46" fill="#fff" stroke="#1f2a3a" stroke-width="1.5"/><rect x="220" y="10" width="90" height="46" fill="#fff1c2" stroke="#1f2a3a" stroke-width="1.5"/>
+ <rect x="130" y="56" width="90" height="46" fill="#fff1c2" stroke="#1f2a3a" stroke-width="1.5"/><rect x="220" y="56" width="90" height="46" fill="#fff" stroke="#1f2a3a" stroke-width="1.5"/>
+ <rect x="0" y="10" width="130" height="46" fill="#e8eef7" stroke="#1f2a3a" stroke-width="1.5"/><rect x="0" y="56" width="130" height="46" fill="#e8eef7" stroke="#1f2a3a" stroke-width="1.5"/>
+ <text x="65" y="39" font-size="15" text-anchor="middle">${l1}</text><text x="65" y="85" font-size="15" text-anchor="middle">${l2}</text>
+ <text x="175" y="40">${a}</text><text x="265" y="40">${c}</text><text x="175" y="86">${b}</text><text x="265" y="86" fill="#B42318">?</text>
+ <line x1="196" y1="70" x2="248" y2="34" stroke="#e2701b" stroke-width="3"/><line x1="196" y1="34" x2="248" y2="70" stroke="#2e8540" stroke-width="2" stroke-dasharray="5 4"/></g>
+ <text x="330" y="50" font-size="18" fill="#1f2a3a">? = <tspan fill="#e2701b" font-weight="800">${b} × ${c}</tspan> ÷ ${a}</text>`;
+ return SV(560,110,s,"produit en croix")}
+
+/* ---------- tableau de numération ---------- */
+function numTab(str,o={}){/* str : nombre écrit avec la virgule, ex "482375" ou "15,37" */const [I,D=""]=str.split(",");
+ const CL=[["Millions",["c","d","u"]],["Mille",["c","d","u"]],["Unités",["c","d","u"]]];const nI=o.cols||Math.max(3,Math.ceil(I.length/3)*3);const ci=CL.slice(3-nI/3);
+ const decN=o.dec!==undefined?o.dec:D.length;const dl=["dixièmes","centièmes","millièmes"].slice(0,decN);
+ const top=`<tr>${ci.map(c=>`<th colspan="3" class="cl">${c[0]==="Mille"?"Classe des mille":"Classe des "+c[0].toLowerCase()}</th>`).join("")}${decN?`<th colspan="${decN}" class="cl dec">Partie décimale</th>`:""}</tr>`;
+ const lab=["centaines","dizaines","unités"];const mid=`<tr>${ci.map(()=>lab.map(l=>`<th>${l}</th>`).join("")).join("")}${dl.map(l=>`<th class="dec">${l}</th>`).join("")}</tr>`;
+ const dig=I.padStart(nI," ").split("");const body=`<tr>${dig.map((d,i)=>`<td${i===nI-1&&decN?' class="vu"':""}>${d.trim()}${i===nI-1&&decN?'<span class="vg">,</span>':""}</td>`).join("")}${D.padEnd(decN," ").split("").map(d=>`<td class="dec">${d.trim()}</td>`).join("")}</tr>`;
+ return `<div style="overflow-x:auto"><table class="num ntab">${top}${mid}${body}</table></div>`}
+
+/* ---------- géométrie : mini-langage de dessin ---------- */
+function G(w,h,items,lab="figure"){let s="";const P={};
+ const ang=(x1,y1,x2,y2)=>Math.atan2(y2-y1,x2-x1);
+ items.forEach(it=>{const [t,...a]=it;
+  if(t==="pt"){const [n,x,y,pos="tl"]=a;P[n]=[x,y];const dx=pos.includes("r")?10:pos.includes("l")?-10:0,dy=pos.includes("b")?18:pos.includes("t")?-8:5;s+=`<path d="M${x-5} ${y-5}L${x+5} ${y+5}M${x-5} ${y+5}L${x+5} ${y-5}" stroke="#1f2a3a" stroke-width="2"/><text x="${x+dx}" y="${y+dy}" font-size="17" font-weight="700" fill="#1f5fae" text-anchor="${pos.includes("l")?"end":pos.includes("r")?"start":"middle"}">${n}</text>`}
+  if(t==="seg"){const [p,q,col="#1f2a3a",wd=2.5,dash]=a;const A=P[p],B=P[q];s+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${col}" stroke-width="${wd}"${dash?` stroke-dasharray="${dash}"`:""}/>`}
+  if(t==="line"){const [p,q,col="#1f2a3a",wd=2,lb]=a;const A=P[p],B=P[q],th=ang(...A,...B),L=900;s+=`<line x1="${A[0]-L*Math.cos(th)}" y1="${A[1]-L*Math.sin(th)}" x2="${B[0]+L*Math.cos(th)}" y2="${B[1]+L*Math.sin(th)}" stroke="${col}" stroke-width="${wd}"/>`}
+  if(t==="L"){const [x1,y1,x2,y2,col="#1f2a3a",wd=2.5,dash]=a;s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${wd}"${dash?` stroke-dasharray="${dash}"`:""}/>`}
+  if(t==="circ"){const [cx,cy,r,col="#1f2a3a",fill="none",wd=2.5]=a;s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${col}" stroke-width="${wd}"/>`}
+  if(t==="poly"){const [pts,fill="#c8f4ef",col="#1f2a3a"]=a;s+=`<polygon points="${pts.map(p=>(P[p]||p).join(",")).join(" ")}" fill="${fill}" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>`}
+  if(t==="ra"){const [x,y,a1,sz=14]=a;const c=Math.cos(a1*Math.PI/180),sn=Math.sin(a1*Math.PI/180);const u=[c*sz,sn*sz],v=[-sn*sz,c*sz];s+=`<path d="M${x+u[0]} ${y+u[1]} L${x+u[0]+v[0]} ${y+u[1]+v[1]} L${x+v[0]} ${y+v[1]}" fill="none" stroke="#B42318" stroke-width="2"/>`}
+  if(t==="tick"){const [p,q,n=1,col="#B42318"]=a;const A=P[p],B=P[q],m=[(A[0]+B[0])/2,(A[1]+B[1])/2],th=ang(...A,...B)+Math.PI/2;for(let i=0;i<n;i++){const o=(i-(n-1)/2)*6,cx=m[0]+o*Math.cos(th-Math.PI/2),cy=m[1]+o*Math.sin(th-Math.PI/2);s+=`<line x1="${cx-8*Math.cos(th)}" y1="${cy-8*Math.sin(th)}" x2="${cx+8*Math.cos(th)}" y2="${cy+8*Math.sin(th)}" stroke="${col}" stroke-width="2.5"/>`}}
+  if(t==="arc"){const [x,y,r,a0,a1,col="#e2701b",lb,lr=r+16]=a;const R=d=>d*Math.PI/180;const p0=[x+r*Math.cos(R(a0)),y-r*Math.sin(R(a0))],p1=[x+r*Math.cos(R(a1)),y-r*Math.sin(R(a1))];s+=`<path d="M${p0[0]} ${p0[1]} A${r} ${r} 0 ${Math.abs(a1-a0)>180?1:0} 0 ${p1[0]} ${p1[1]}" fill="none" stroke="${col}" stroke-width="2.5"/>`;if(lb){const m=R((a0+a1)/2);s+=`<text x="${x+lr*Math.cos(m)}" y="${y-lr*Math.sin(m)+6}" font-size="16" font-weight="700" text-anchor="middle" fill="${col}">${lb}</text>`}}
+  if(t==="txt"){const [x,y,tx,col="#1f2a3a",sz=16,anc="middle",wt=700]=a;s+=`<text x="${x}" y="${y}" font-size="${sz}" font-weight="${wt}" fill="${col}" text-anchor="${anc}">${tx}</text>`}
+  if(t==="raw")s+=a[0];
+ });return SV(w,h,s,lab)}
+
+/* ---------- blocs de programmation (style Scratch) ---------- */
+const BKC={mv:"#4c97ff",ct:"#ffab19",ev:"#ffbf00",op:"#59c059",va:"#ff8c1a",pe:"#0fbd8c",ca:"#5cb1d6",lo:"#9966ff"};
+const blk=(t,c="mv")=>`<div class="sb" style="--bc:${BKC[c]}">${t.replace(/\(([^)]+)\)/g,'<span class="sv">$1</span>').replace(/<([^>]+)>/g,(m,x)=>x.startsWith("span")||x.startsWith("/span")?m:`<span class="sc">${x}</span>`)}</div>`;
+const bkC=(head,inner,c="ct",mid,inner2)=>`<div class="sbc" style="--bc:${BKC[c]}"><div class="sb hd">${head.replace(/<([^>]+)>/g,'«$1»').replace(/\(([^)]+)\)/g,'<span class="sv">$1</span>').replace(/«([^»]+)»/g,'<span class="sc">$1</span>')}</div><div class="in">${inner.join("")}</div>${mid?`<div class="sb hd">${mid.replace(/<([^>]+)>/g,'<span class="sc">$1</span>')}</div><div class="in">${inner2.join("")}</div>`:""}<div class="ft"></div></div>`;
+const script=(...b)=>`<div class="scr">${b.join("")}</div>`;
+
+/* ---------- divers ---------- */
+function frise(times,jumps){/* times : ["9 h 45","10 h","11 h","11 h 10"] ; jumps : ["15 min","1 h","10 min"] */const W=500,n=times.length,x=i=>36+i*(W-72)/(n-1);let s=`<line x1="10" y1="70" x2="${W-6}" y2="70" stroke="#1f2a3a" stroke-width="2.5"/>`;
+ times.forEach((t,i)=>{s+=`<line x1="${x(i)}" y1="62" x2="${x(i)}" y2="78" stroke="#1f2a3a" stroke-width="2.5"/><text x="${x(i)}" y="100" font-size="15" font-weight="700" text-anchor="middle">${t}</text>`});
+ jumps.forEach((j,i)=>{const a=x(i),b=x(i+1);s+=`<path d="M${a+4} 62 Q${(a+b)/2} 14 ${b-4} 62" fill="none" stroke="#e2701b" stroke-width="2.5"/><path d="M${b-14} 56 L${b-4} 62 L${b-8} 50" fill="none" stroke="#e2701b" stroke-width="2.5"/><text x="${(a+b)/2}" y="30" font-size="15" font-weight="800" text-anchor="middle" fill="#e2701b">${j}</text>`});
+ return SV(W,108,s,"frise des durées")}
+function grid100(n,col="#1f5fae"){let s="";for(let i=0;i<100;i++){const x=(i%10)*18+2,y=Math.floor(i/10)*18+2;s+=`<rect x="${x}" y="${y}" width="18" height="18" fill="${i<n?col:"#fff"}" stroke="#9aa3ad"/>`}return SV(184,184,s,`${n} carreaux sur 100`)}
+function bag(cols){/* cols : [["#d92d20",3],["#1f5fae",5]] */let s=`<path d="M30 40 Q20 150 100 158 Q180 150 170 40 Z" fill="#f3e2c4" stroke="#8a6a5e" stroke-width="3"/><path d="M40 40 Q100 20 160 40" fill="none" stroke="#8a6a5e" stroke-width="4"/>`;let k=0;cols.forEach(([c,n])=>{for(let i=0;i<n;i++){const x=58+(k%5)*22,y=70+Math.floor(k/5)*24;s+=`<circle cx="${x}" cy="${y}" r="10" fill="${c}" stroke="#1f2a3a"/>`;k++}});return SV(200,165,s,"sac de billes")}
+function isoBox(L,l,h,o={}){/* pavé en perspective découpé en petits cubes */const S=o.S||22,dx=0.5*S,dy=0.35*S;let s="";const P=(x,y,z)=>[20+x*S+y*dx,20+h*S+l*dy-z*S-y*dy];
+ const face=(pts,f)=>`<polygon points="${pts.map(p=>p.join(",")).join(" ")}" fill="${f}" stroke="#1f2a3a" stroke-width="1.2"/>`;
+ for(let x=0;x<L;x++)for(let z=0;z<h;z++)s+=face([P(x,0,z),P(x+1,0,z),P(x+1,0,z+1),P(x,0,z+1)],"#9fd3f5");
+ for(let x=0;x<L;x++)for(let y=0;y<l;y++)s+=face([P(x,y,h),P(x+1,y,h),P(x+1,y+1,h),P(x,y+1,h)],"#d4eefc");
+ for(let y=0;y<l;y++)for(let z=0;z<h;z++)s+=face([P(L,y,z),P(L,y+1,z),P(L,y+1,z+1),P(L,y,z+1)],"#5fb0e5");
+ return SV(40+L*S+l*dx,40+h*S+l*dy,s,"pavé formé de petits cubes")}
+function planScale(){const s=`<rect x="20" y="20" width="240" height="140" fill="#fff" stroke="#1f2a3a" stroke-width="3"/><line x1="140" y1="20" x2="140" y2="160" stroke="#1f2a3a" stroke-width="2"/><text x="80" y="95" font-size="15" text-anchor="middle">Chambre</text><text x="200" y="95" font-size="15" text-anchor="middle">Salon</text>
+ <line x1="20" y1="178" x2="260" y2="178" stroke="#e2701b" stroke-width="2"/><text x="140" y="196" font-size="14" font-weight="700" text-anchor="middle" fill="#e2701b">12 cm sur le plan</text>
+ <g transform="translate(290,40)"><rect x="0" y="0" width="40" height="8" fill="#1f2a3a"/><rect x="40" y="0" width="40" height="8" fill="#fff" stroke="#1f2a3a"/><text x="0" y="26" font-size="13">0</text><text x="80" y="26" font-size="13" text-anchor="middle">2 m</text><text x="40" y="46" font-size="12" text-anchor="middle">(2 cm sur le plan)</text></g>`;return SV(400,205,s,"plan avec une échelle")}
+
+/* les schémas des leçons s'affichent sur leur propre ligne */
+{const B=f=>(...a)=>`<div class="lfig">${f(...a)}</div>`;barSchema=B(barSchema);barCompare=B(barCompare);propTab=B(propTab);crossProd=B(crossProd);frise=B(frise);planScale=B(planScale)}
+/* ================= Leçons enrichies (remplacent les leçons courtes) ================= */
+const L2={};
+/* ---------------- CM1 ---------------- */
+L2["cm1-entiers"]=[
+ ["Les classes de nombres",`Pour lire un grand nombre, on regroupe les chiffres <b>par 3</b>, en partant de la droite. Chaque groupe s'appelle une [[classe]] : la classe des unités, puis la classe des mille.${numTab("482375",{cols:6})}On laisse un petit espace entre deux classes : on écrit <b>482 375</b>.`],
+ ["Lire et écrire en lettres",`On lit chaque classe comme un nombre à 3 chiffres, puis on dit le nom de la classe.${EX("482 375 → <b>quatre-cent-quatre-vingt-deux</b> <i>mille</i> <b>trois-cent-soixante-quinze</b>.")}${KEY("On met des traits d'union entre tous les mots. « Mille » ne prend jamais de s.")}`],
+ ["Chiffre et nombre",`Dans 482 375 : le <b>chiffre</b> des dizaines de mille est 8. Le <b>nombre</b> de dizaines de mille est [[48]] (on lit tout ce qui est à gauche, jusqu'à ce rang).${ATT("Ne confonds pas « le chiffre des centaines » (un seul chiffre) et « le nombre de centaines » (tous les chiffres jusqu'aux centaines : 4 823).")}`],
+ ["Comparer et ranger",`${STEPS(["Je compte les chiffres : le nombre qui en a le plus est le plus grand.","S'ils ont autant de chiffres, je compare les chiffres <b>de gauche à droite</b>, rang par rang.","Le premier chiffre différent décide."])}${EX("48 237 &lt; 48 273 : mêmes chiffres jusqu'aux centaines, puis 3 dizaines &lt; 7 dizaines.")}`],
+ ["Les multiples",`Un multiple de 2 se termine par 0, 2, 4, 6 ou 8. Un multiple de 5 se termine par 0 ou [[5]]. Un multiple de 10 se termine par 0.`]];
+L2["cm1-fractions"]=[
+ ["Lire une fraction",`Une fraction partage l'unité en parts <b>égales</b>.${ROW(svgFracBar(3,5),`Dans 3/5 : le <b>dénominateur</b> 5 dit en combien de parts on partage l'unité. Le <b>numérateur</b> 3 dit combien de parts on [[prend]].`)}On lit : « trois cinquièmes ». Demi (2), tiers (3), quart (4), puis cinquième, sixième…`],
+ ["Plus petite ou plus grande que 1",`${ROW(svgFracBar(4,4)+"<br>4/4 = 1",`Si le numérateur est égal au dénominateur, la fraction vaut 1.`)}Si le numérateur est plus petit que le dénominateur, la fraction est [[plus petite que 1]]. S'il est plus grand, elle est plus grande que 1.${EX(`7/4 = 4/4 + 3/4 = <b>1 + 3/4</b>${svgFracBar(4,4)}${svgFracBar(3,4)}`)}`],
+ ["Sur une droite graduée",`On partage chaque unité en autant de parts que le dénominateur, puis on compte les parts depuis 0.${svgLine(0,2,.25,[{v:.75,t:"3/4"},{v:1.25,t:"5/4"}],v=>Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):false)}`],
+ ["Ajouter des fractions",`Avec le même dénominateur, on ajoute les numérateurs et on garde le dénominateur.${EX("2/7 + 3/7 = 5/7 (2 septièmes + 3 septièmes = 5 septièmes)")}${ATT("On n'ajoute jamais les dénominateurs : 2/7 + 3/7 n'est pas 5/14.")}`],
+ ["Fraction d'une quantité",`${STEPS(["Je divise la quantité par le dénominateur : je trouve une part.","Je multiplie par le numérateur : je prends le bon nombre de parts."])}${EX(`Les 3/4 de 20 : 20 ÷ 4 = 5, puis 5 × 3 = <b>15</b>.${barSchema([["5",1,"#ffd9b0"],["5",1,"#ffd9b0"],["5",1,"#ffd9b0"],["5",1,"#fff"]],"20")}`)}`]];
+L2["cm1-decimaux"]=[
+ ["Des fractions aux décimaux",`Un dixième, c'est l'unité partagée en 10 : 1/10 = 0,1. Un centième, c'est l'unité partagée en 100 : 1/100 = [[0,01]].${ROW(grid100(10)+"<br>10 centièmes = 1 dixième = 0,1",grid100(23,"#e2701b")+"<br>23/100 = 0,23")}`],
+ ["La virgule et les rangs",`La virgule sépare la <b>partie entière</b> de la <b>partie décimale</b>.${numTab("15,37",{cols:3})}Dans 15,37 : 3 est le chiffre des [[dixièmes]], 7 celui des centièmes. 15,37 = 15 + 3/10 + 7/100.`],
+ ["Sur une droite graduée",`${svgLine(2,3,.1,[{v:2.4,t:"2,4"},{v:2.7,t:"2,7"}],v=>Math.abs(v*10-Math.round(v*10))<1e-6&&Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):false)}Entre 2 et 3, l'unité est partagée en 10 dixièmes.`],
+ ["Comparer",`${STEPS(["Je compare d'abord les parties entières.","Si elles sont égales, je compare les dixièmes, puis les centièmes.","Je peux ajouter des 0 à la fin pour avoir autant de chiffres : 2,5 = 2,50."])}${EX("2,5 et 2,47 : j'écris 2,50 et 2,47. 50 centièmes &gt; 47 centièmes, donc <b>2,5 &gt; 2,47</b>.")}${ATT("2,47 n'est pas plus grand que 2,5 même s'il a plus de chiffres !")}`]];
+L2["cm1-calcul"]=[
+ ["Astuces de calcul mental",`${TAB(["Pour…","Je fais…","Exemple"],[["+ 9","+ 10 puis − 1","46 + 9 = 56 − 1 = 55"],["× 5","× 10 puis ÷ 2","18 × 5 = 180 ÷ 2 = 90"],["× 4","double du double","13 × 4 = 26 × 2 = 52"],["× 11","× 10 puis + le nombre","23 × 11 = 230 + 23 = 253"]])}`],
+ ["× 10, × 100, × 1 000",`Quand on multiplie un entier par 10, chaque chiffre devient 10 fois plus grand : il avance d'un rang. On écrit un [[0]] à droite.${EX("37 × 10 = 370 · 37 × 100 = 3 700 · 37 × 1 000 = 37 000")}`],
+ ["Addition et soustraction posées",`On aligne les unités sous les unités. On commence par la droite et on n'oublie pas les [[retenues]].${ROW(poseOp("+",2487,365),poseOp("−",532,178))}${KEY("Soustraction : quand le chiffre du haut est trop petit, on ajoute 10 en haut et 1 en bas, dans la colonne de gauche.")}`],
+ ["La multiplication posée",`${ROW(poseOp("×",253,7),poseOp("×",46,23))}Pour un multiplicateur à 2 chiffres : on multiplie par les unités, puis par les dizaines (on écrit d'abord un 0), puis on additionne.`],
+ ["La division euclidienne",`Diviser 47 par 6, c'est chercher combien de fois 6 dans 47 : 6 × 7 = 42, il reste 5.${ROW(poseDiv(47,6),poseDiv(875,7))}On écrit : 47 = (6 × 7) + 5. Le reste est toujours [[plus petit]] que le diviseur.`],
+ ["Les parenthèses",`On calcule toujours d'abord ce qui est entre parenthèses.${EX("(4 + 3) × 2 = 7 × 2 = 14, mais 4 + (3 × 2) = 4 + 6 = 10.")}`]];
+L2["cm1-problemes"]=[
+ ["Méthode",`${STEPS(["Je lis l'énoncé deux fois et je repère la <b>question</b>.","Je cherche les informations utiles (et je barre celles qui ne servent pas).","Je fais un <b>schéma</b> pour comprendre.","Je choisis l'opération et je calcule.","Je vérifie que le résultat est possible et je réponds par une [[phrase]]."])}`],
+ ["Des schémas pour comprendre",`<b>Réunir</b> : on connaît les parties, on cherche le tout.${barSchema([["35 filles",35,"#cfe3fb"],["28 garçons",28,"#ffd9b0"]],"? élèves")}<b>Comparer</b> : on cherche l'écart.${barCompare([42,42],[27,27],"Léo","Lina","écart ?")}`],
+ ["Choisir l'opération",`${TAB(["Je dois…","Opération"],[["ajouter, réunir","addition"],["chercher ce qui reste, un écart","[[soustraction]]"],["prendre plusieurs fois la même quantité","multiplication"],["partager en parts égales, faire des groupes","division"]])}`],
+ ["Problèmes en plusieurs étapes",`On cherche d'abord une question intermédiaire (qu'on peut écrire), puis la question finale.${EX("3 cahiers à 2 € et un stylo à 4 € : <br>① prix des cahiers : 3 × 2 = 6 € ② total : 6 + 4 = <b>10 €</b>.")}`]];
+L2["cm1-algebre"]=[
+ ["Égalités à trous",`Pour trouver le nombre manquant, j'utilise l'opération <b>inverse</b>.${TAB(["Égalité","Je calcule","Nombre manquant"],[["35 + … = 52","52 − 35","17"],["… − 8 = 25","25 + 8","33"],["7 × … = 56","56 ÷ 7","[[8]]"],["… ÷ 4 = 6","6 × 4","24"]])}`],
+ ["Les suites de nombres",`Je cherche la règle : de combien on avance à chaque fois ?${EX(`2 ; 5 ; 8 ; 11 ; … <br>${["2","5","8","11","?"].map((v,i)=>`<b>${v}</b>`).join(" → ")} (on ajoute 3 à chaque fois) : le suivant est <b>14</b>.`)}`],
+ ["Les programmes de calcul",`Un programme de calcul est une suite d'opérations qu'on fait dans l'[[ordre]].${EX("Je choisis 5 → × 3 → 15 → + 2 → <b>17</b>")}${KEY("Pour retrouver le nombre de départ, on remonte le programme avec les opérations inverses : 17 → − 2 → 15 → ÷ 3 → 5.")}`]];
+L2["cm1-longueurs"]=null; /* déjà complétée (tableau de conversion) : on ajoute seulement le périmètre en image */
+L2["cm1-aires"]=[
+ ["Qu'est-ce que l'aire ?",`L'aire est la mesure de la <b>surface</b> d'une figure : la place qu'elle occupe. On peut la mesurer en comptant des carreaux identiques (l'unité d'aire).${ROW(svgGridShape([[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],4,3,"#1f5fae")+"<br>Aire : 6 carreaux",svgGridShape([[0,0],[1,0],[1,1],[2,1],[3,1],[3,2]],4,3,"#e2701b")+"<br>Aire : 6 carreaux aussi")}Deux figures différentes peuvent avoir la [[même aire]].`],
+ ["Aire et périmètre",`Le périmètre mesure le <b>tour</b> de la figure (une longueur). L'aire mesure la <b>surface</b>.${ATT("Deux figures peuvent avoir la même aire et des périmètres différents. Ci-dessus : 10 et 14 côtés de carreau.")}`],
+ ["Calculer l'aire d'un rectangle",`On compte les carreaux d'une rangée, puis on multiplie par le nombre de rangées : aire = longueur × [[largeur]].${EX(`${svgGridShape([0,1,2,3,4].flatMap(x=>[[x,0],[x,1],[x,2]]),6,4,"#2e8540")}<br>5 carreaux × 3 rangées = <b>15 carreaux</b>`)}`],
+ ["Les unités d'aire",`Le cm² est l'aire d'un carré de 1 cm de côté. Le m² est l'aire d'un carré de 1 m de côté.`]];
+L2["cm1-angles"]=[
+ ["Qu'est-ce qu'un angle ?",`${ROW(G(220,150,[["pt","O",30,120,"b"],["L",30,120,200,120],["L",30,120,140,30],["arc",30,120,40,0,39],["txt",110,140,"côté",'#5a6472',14],["txt",95,62,"côté",'#5a6472',14]]),`Un angle est formé par deux demi-droites (ses côtés) qui partent d'un même point : le [[sommet]]. La taille d'un angle ne dépend pas de la longueur des côtés : elle dépend de l'<b>écartement</b>.`)}`],
+ ["Les sortes d'angles",`${ROW(svgAngle(50)+"<br><b>Aigu</b> : plus petit qu'un angle droit",svgAngle(90)+"<br><b>Droit</b> : comme le coin de l'équerre",svgAngle(130)+"<br><b>Obtus</b> : plus grand qu'un angle droit")}`],
+ ["Vérifier avec l'équerre",`${STEPS(["Je place le coin de l'équerre sur le sommet.","Je pose un bord de l'équerre le long d'un côté.","Si l'autre côté est le long de l'autre bord : angle droit. S'il est à l'intérieur : angle [[aigu]]. À l'extérieur : angle obtus."])}`],
+ ["Comparer des angles",`On peut décalquer un angle et le superposer à un autre.${ATT("Un angle dessiné avec de longs côtés n'est pas forcément plus grand !")}`]];
+L2["cm1-heures"]=[
+ ["Lire l'heure",`${ROW(svgClock(3,40),`La petite aiguille montre les <b>heures</b>. La grande aiguille montre les <b>minutes</b> : chaque chiffre vaut [[5]] minutes. Ici : 3 h 40 le matin, ou 15 h 40 l'après-midi.`)}`],
+ ["Les unités de temps",`1 h = [[60]] min · 1 min = 60 s · 1 jour = 24 h · 1 semaine = 7 jours.${KEY("3 h 40 = 3 × 60 + 40 = 220 min")}`],
+ ["Calculer une durée par bonds",`On avance par bonds jusqu'aux heures rondes, puis on ajoute les bonds.${EX(`De 9 h 45 à 11 h 10 :${frise(["9 h 45","10 h","11 h","11 h 10"],["15 min","1 h","10 min"])}15 min + 1 h + 10 min = <b>1 h 25 min</b>`)}`],
+ ["Trouver l'heure de fin",`${EX(`Début 14 h 50, durée 35 min : 14 h 50 + 10 min = 15 h, puis + 25 min = <b>15 h 25</b>.`)}`]];
+L2["cm1-droites"]=[
+ ["Droites perpendiculaires",`${ROW(G(220,170,[["pt","A",20,140,"b"],["pt","B",200,140,"b"],["line","A","B"],["L",90,10,90,165,"#1f5fae",2.5],["ra",90,140,-90],["txt",100,26,"(d)","#1f5fae",15,"start"]]),`Deux droites perpendiculaires se coupent en formant un [[angle droit]]. On le code avec un petit carré. On les trace avec la règle et l'équerre.`)}`],
+ ["Tracer une perpendiculaire",`${STEPS(["Je pose un bord de l'équerre le long de la droite.","Je fais glisser l'équerre jusqu'au point donné.","Je trace le long de l'autre bord, puis je prolonge à la règle."])}`],
+ ["Droites parallèles",`${ROW(G(220,140,[["L",10,40,210,20,"#2e8540",2.5],["L",10,110,210,90,"#2e8540",2.5],["L",60,35,60,105,"#B42318",1.5,"4 4"],["L",160,25,160,95,"#B42318",1.5,"4 4"],["ra",60,105,-95,10],["ra",160,95,-95,10]]),`Deux droites parallèles ne se coupent [[jamais]], même si on les prolonge. L'écart entre elles est toujours le même.`)}`],
+ ["Reconnaître",`${KEY("Deux droites perpendiculaires à une même troisième droite sont parallèles entre elles.")}`]];
+L2["cm1-cercle"]=[
+ ["Le vocabulaire du cercle",`${ROW(G(230,200,[["circ",115,100,80,"#1f5fae"],["pt","O",115,100,"b"],["pt","A",195,100,"r"],["seg","O","A","#e2701b",3],["pt","B",58,44,"tl"],["pt","C",172,156,"br"],["seg","B","C","#2e8540",3],["txt",155,92,"rayon","#e2701b",14],["txt",92,64,"diamètre","#2e8540",14]]),`Tous les points du cercle sont à la même distance du <b>centre</b> O. Cette distance est le [[rayon]]. Le diamètre traverse le cercle en passant par le centre.`)}${KEY("diamètre = 2 × rayon · rayon = diamètre ÷ 2")}`],
+ ["Tracer au compas",`${STEPS(["J'écarte le compas de la longueur du rayon (sur la règle).","Je plante la pointe sur le centre.","Je tourne sans changer l'écartement."])}`],
+ ["Cercle et disque",`Le cercle est le trait. Le [[disque]] est la surface à l'intérieur du cercle, avec le cercle.`]];
+L2["cm1-solides"]=[
+ ["Faces, arêtes, sommets",`${ROW(svgSolid("pave"),`Une <b>face</b> est une surface plate. Une <b>arête</b> est le segment où deux faces se touchent. Un <b>sommet</b> est un point où plusieurs arêtes se rejoignent.`)}${TAB(["Solide","Faces","Arêtes","Sommets"],[["Cube","6 carrés","12","8"],["Pavé droit","6 rectangles","12","[[8]]"],["Pyramide à base carrée","1 carré + 4 triangles","8","5"]],{rh:1})}`],
+ ["Les patrons",`Un patron est une figure à plat qui, une fois pliée, forme le solide.${ROW(svgNet([[1,0],[0,1],[1,1],[2,1],[3,1],[1,2]])+"<br>un patron du cube",`Le cube a [[11]] patrons différents. Dans un patron, deux faces ne doivent pas se retrouver l'une sur l'autre au pliage.`)}`],
+ ["Représenter en perspective",`${ROW(svgSolid("cube"),`Sur un dessin en perspective, les arêtes cachées sont en pointillés. Les faces de côté sont déformées : elles ressemblent à des parallélogrammes, mais ce sont de vrais carrés.`)}`]];
+L2["cm1-donnees"]=[
+ ["Lire un tableau",`${TAB(["","Lundi","Mardi","Mercredi"],[["Cantine","120","135","48"],["Étude","32","[[40]]","0"]],{rh:1})}Pour trouver une information, je croise une <b>ligne</b> et une <b>colonne</b> : mardi, 40 élèves vont à l'étude.`],
+ ["Lire un diagramme en barres",`${ROW(svgBars(["Lun","Mar","Jeu","Ven"],[120,135,110,140],"repas"),`La hauteur de chaque barre se lit sur l'axe vertical. Pour lire une valeur, je suis le haut de la barre jusqu'à l'axe. La barre la plus haute correspond au plus grand [[effectif]].`)}`],
+ ["Le graphique en ligne",`Il montre comment une grandeur change dans le temps (température, taille…) : on relie les points.${ATT("Regarde toujours la graduation de l'axe : elle ne va pas forcément de 1 en 1.")}`]];
+L2["cm1-hasard"]=[
+ ["Certain, possible, impossible",`${TAB(["Événement","Il est…"],[["Avec un dé à 6 faces, obtenir 7","impossible"],["Obtenir un nombre plus petit que 7","[[certain]]"],["Obtenir un 6","possible"]])}`],
+ ["Les issues",`${ROW(bag([["#d92d20",3],["#1f5fae",5]]),`Une issue est un résultat possible d'une expérience. Dans ce sac de 8 billes, il y a 8 issues : on a 3 chances sur 8 de tirer une bille rouge et 5 chances sur 8 de tirer une bleue.`)}`],
+ ["Comparer les chances",`Plus il y a d'issues favorables, plus l'événement a de chances d'arriver : ici, tirer une bleue est [[plus probable]] que tirer une rouge.`]];
+L2["cm1-propor"]=[
+ ["Reconnaître la proportionnalité",`${propTab(["1","2","3","5"],["4 €","8 €","12 €","20 €"],"Tickets","Prix",`× 4`)}Le prix est proportionnel au nombre de tickets : on passe d'une ligne à l'autre en multipliant toujours par le même nombre (ici × 4).`],
+ ["Raisonner : multiplier",`Si j'achète 2 fois plus, je paie [[2 fois plus]].${propTab(["3","6","9"],["12 €","24 €","36 €"],"Tickets","Prix","",{top:[[0,1,"× 2"],[0,2,"× 3"]]})}`],
+ ["Raisonner : additionner",`Le prix de 5 tickets + le prix de 3 tickets = le prix de 8 tickets.${EX("5 tickets : 20 € ; 3 tickets : 12 € ; donc 8 tickets : 20 + 12 = <b>32 €</b>.")}`],
+ ["Passer par l'unité",`${STEPS(["Je cherche le prix d'<b>un</b> objet (division).","Je multiplie par le nombre d'objets voulus."])}${EX("4 cahiers coûtent 12 € → 1 cahier : 12 ÷ 4 = 3 € → 7 cahiers : 3 × 7 = <b>21 €</b>.")}${ATT("Tout n'est pas proportionnel : l'âge et la taille, par exemple, ne le sont pas.")}`]];
+L2["cm1-deplacements"]=[
+ ["Repérer une case",`${ROW(svgMoveGrid(5,4,[1,2]),`Sur un quadrillage, une case se repère par une <b>lettre</b> (la colonne) et un <b>nombre</b> (la ligne). La case orange est [[B3]].`)}${KEY("On donne toujours la lettre d'abord, puis le nombre.")}`],
+ ["Coder un déplacement",`On utilise des flèches : → (droite), ← (gauche), ↑ (haut), ↓ (bas). Le nombre devant dit combien de cases.${EX(`<span class="mv">2&nbsp;→</span> <span class="mv">1&nbsp;↓</span> : 2 cases vers la droite, puis 1 case vers le bas. De B3, on arrive en [[D4]].`)}`],
+ ["Un programme",`Un programme est une suite d'instructions qu'on exécute <b>dans l'ordre</b>, une par une.${ATT("Si on change l'ordre des instructions, on n'arrive pas forcément au même endroit (à cause des obstacles et des bords).")}`],
+ ["Avec un lutin (Scratch)",`Dans un logiciel de programmation, on assemble des blocs :${script(blk("quand le drapeau est cliqué","ev"),blk("avancer de (100) pas"),blk("tourner ↻ de (90) degrés"),blk("avancer de (50) pas"))}Le lutin avance, tourne d'un quart de tour à droite, puis avance encore.`]];
+const LU=["km","hm","dam","m","dm","cm","mm"],MU=["t","q","kg","hg","dag","g","dg","cg","mg"],CU=["hL","daL","L","dL","cL","mL"];
+const HOWC=`<p style="margin:8px 0 4px">Je place le chiffre des unités dans la colonne de l'unité de départ (la virgule rouge est juste après). Puis je lis le nombre jusqu'à la colonne de la nouvelle unité (encadrée en vert), en ajoutant des <b class="zz">0</b> dans les colonnes vides.</p>`;
+L2["cm1-longueurs"]=[
+ ["Les unités de longueur",`L'unité principale est le <b>mètre</b> (m). Chaque unité est 10 fois plus grande que celle de droite.${TAB(LU,[["1 000 m","100 m","10 m","1 m","0,1 m","0,01 m","0,001 m"]])}1 km = [[1 000]] m · 1 m = 100 cm · 1 cm = 10 mm.`],
+ ["Le tableau de conversion",`On écrit <b>un seul chiffre</b> par colonne.${HOWC}${convTab(LU,[{v:"3,45",u:"m",to:"cm",txt:"3,45 m = <b>345 cm</b>"},{v:"2",u:"km",to:"m",txt:"2 km = <b>2 000 m</b>"},{v:"58",u:"mm",to:"cm",txt:"58 mm = <b>5,8 cm</b>"}])}`],
+ ["Le périmètre",`Le périmètre est la longueur du [[contour]] d'une figure : on ajoute les longueurs de tous les côtés, dans la même unité.${ROW(G(260,150,[["pt","A",30,120,"b"],["pt","B",230,120,"b"],["pt","C",230,30,"t"],["pt","D",30,30,"t"],["poly",["A","B","C","D"],"#c8f4ef"],["txt",130,140,"6 cm","#1f2a3a",15],["txt",250,80,"3 cm","#1f2a3a",15,"start"]]),`Rectangle : 6 + 3 + 6 + 3 = 18 cm, ou (longueur + largeur) × 2. Carré : côté × 4.`)}${ATT("Avant d'ajouter, toutes les longueurs doivent être dans la même unité.")}`]];
+L2["cm1-masses"]=[
+ ["Les masses",`On mesure une masse avec une balance. L'unité principale est le gramme (g).${TAB(MU,[["1 000 kg","100 kg","1 000 g","100 g","10 g","1 g","","",""]])}1 kg = [[1 000]] g · 1 t = 1 000 kg (q = quintal = 100 kg).`],
+ ["Les contenances",`La contenance, c'est ce que peut contenir un récipient (en litres). 1 L = 10 dL = [[100]] cL = 1 000 mL.${EX("Une bouteille d'eau : 1,5 L · Un verre : 20 cL · Une cuillère : 5 mL")}`],
+ ["Les tableaux de conversion",`Comme pour les longueurs, on écrit un chiffre par colonne.${HOWC}${convTab(MU,[{v:"1,5",u:"kg",to:"g",txt:"1,5 kg = <b>1 500 g</b>"},{v:"250",u:"g",to:"kg",txt:"250 g = <b>0,25 kg</b>"}])}${convTab(CU,[{v:"2",u:"L",to:"cL",txt:"2 L = <b>200 cL</b>"},{v:"75",u:"cL",to:"L",txt:"75 cL = <b>0,75 L</b>"}])}`]];
+/* ---------------- CM2 ---------------- */
+L2["cm2-entiers"]=[
+ ["Les classes jusqu'au milliard",`On regroupe les chiffres par classes de 3 : unités, mille, millions (puis milliards).${numTab("25304000",{cols:9})}On lit chaque classe puis son nom : vingt-cinq-[[millions]]-trois-cent-quatre-mille.`],
+ ["Valeur des chiffres",`Dans 25 304 000 : le chiffre des millions est 5, le nombre de millions est 25. Le nombre de milliers est [[25 304]].`],
+ ["Comparer et ranger",`${STEPS(["Je compare le nombre de chiffres.","Puis les chiffres de gauche à droite, classe par classe."])}${EX("12 450 000 &lt; 12 504 000 (4 centaines de mille &lt; 5 centaines de mille).")}`],
+ ["Sur une droite graduée",`${svgLine(0,10000000,1000000,[{v:3000000,t:"3 M"},{v:7500000,t:"7,5 M"}],v=>v%5000000===0?(v/1000000)+" M":false)}Chaque graduation vaut 1 million (1 M). Un [[milliard]] = 1 000 millions.`]];
+L2["cm2-fractions"]=[
+ ["Fraction et unité",`${ROW(svgFracBar(3,3)+svgFracBar(2,3),`5/3 = 3/3 + 2/3 = <b>1 + 2/3</b>. Quand le numérateur est plus grand que le dénominateur, la fraction est [[plus grande que 1]].`)}${KEY("Pour trouver combien d'unités : 17/5 → 17 = 3 × 5 + 2 donc 17/5 = 3 + 2/5.")}`],
+ ["Encadrer par deux entiers",`${svgLine(0,4,1/3,[{v:5/3,t:"5/3"},{v:10/3,t:"10/3"}],v=>Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):false)}1 &lt; 5/3 &lt; 2 et 3 &lt; 10/3 &lt; 4.`],
+ ["Fractions égales",`On ne change pas une fraction en multipliant le numérateur et le dénominateur par le même nombre.${ROW(svgFracBar(1,2)+"<br>1/2",svgFracBar(2,4)+"<br>2/4",svgFracBar(5,10)+"<br>5/10")}`],
+ ["Calculer",`${TAB(["Calcul","Méthode","Résultat"],[["4/9 + 3/9","on ajoute les numérateurs","7/9"],["7/8 − 2/8","on soustrait les numérateurs","5/8"],["3 × 2/5","3 fois 2 cinquièmes","[[6/5]]"],["1/2 + 3/4","on écrit 1/2 = 2/4","5/4"]])}`],
+ ["Fraction d'une quantité",`Les 2/3 de 30 : 30 ÷ 3 = 10 (un tiers), puis 10 × 2 = 20.${barSchema([["10",1,"#ffd9b0"],["10",1,"#ffd9b0"],["10",1,"#fff"]],"30")}`]];
+L2["cm2-decimaux"]=[
+ ["Les rangs après la virgule",`${numTab("7,382",{cols:3})}Dixièmes (1/10 = 0,1), centièmes (1/100 = 0,01), [[millièmes]] (1/1 000 = 0,001). 7,382 = 7 + 3/10 + 8/100 + 2/1 000.`],
+ ["Écritures d'un décimal",`7,382 = 7 382/1 000 = 7 + 382/1 000. Le chiffre de droite donne le dénominateur (ici les millièmes).`],
+ ["Comparer",`${STEPS(["Je compare les parties entières.","Puis les dixièmes, puis les centièmes, puis les millièmes."])}${EX("3,4 et 3,389 : 4 dixièmes &gt; 3 dixièmes, donc <b>3,4 &gt; 3,389</b> (3,400 &gt; 3,389).")}`],
+ ["Intercaler et encadrer",`${svgLine(3.3,3.4,.01,[{v:3.38,t:"3,38"}],v=>Math.abs(v*100-Math.round(v*100))<1e-6&&Math.round(v*100)%5===0?String(v.toFixed(2)).replace(".",","):false)}3,3 &lt; 3,38 &lt; 3,4. Entre deux décimaux, on peut toujours en trouver un autre.`],
+ ["Arrondir",`Pour arrondir à l'unité, je regarde le chiffre des dixièmes : s'il est 5 ou plus, j'arrondis au-dessus.${EX("7,68 → <b>8</b> (6 dixièmes ≥ 5) · 7,42 → <b>7</b>")}`]];
+L2["cm2-calcul"]=[
+ ["Calcul mental",`${TAB(["Pour…","Je fais…","Exemple"],[["× 50","× 100 puis ÷ 2","24 × 50 = 2 400 ÷ 2 = 1 200"],["× 25","× 100 puis ÷ 4","16 × 25 = 1 600 ÷ 4 = 400"],["÷ 4","moitié de la moitié","68 ÷ 4 = 34 ÷ 2 = 17"],["× 9","× 10 puis − le nombre","7 × 9 = 70 − 7 = 63"]])}`],
+ ["× et ÷ par 10, 100, 1 000",`Les chiffres changent de rang ; la virgule, elle, ne bouge pas dans le tableau.${numTab("3,45",{cols:3,dec:2})}× 100 : chaque chiffre avance de 2 rangs → <b>345</b>. ÷ 10 : chaque chiffre recule d'un rang → 27 ÷ 10 = [[2,7]].`],
+ ["Multiplication posée",`${ROW(poseOp("×",347,28),`On multiplie 347 par 8, puis par 2 dizaines (on écrit un 0), puis on additionne les deux lignes.`)}`],
+ ["Division posée",`${ROW(poseDiv(875,7),`875 ÷ 7 : en 8 centaines, combien de fois 7 ? 1 fois, il reste 1. J'abaisse le 7 : 17, combien de fois 7 ? 2 fois, il reste 3. J'abaisse le 5 : 35 = 7 × 5. Quotient : 125, reste 0.`)}${KEY("Vérification : quotient × diviseur + reste = dividende. 125 × 7 + 0 = 875.")}`],
+ ["Division décimale",`Quand le reste n'est pas nul, on peut continuer : on écrit la virgule au quotient et on abaisse un 0.${EX("15 ÷ 4 = 3, reste 3 → 30 dixièmes ÷ 4 = 7, reste 2 → 20 centièmes ÷ 4 = 5. Donc 15 ÷ 4 = <b>3,75</b>.")}`]];
+L2["cm2-problemes"]=[
+ ["Méthode",`${STEPS(["Je repère la <b>question</b>.","Je trie les données utiles.","Je fais un [[schéma]].","Je calcule, je vérifie l'ordre de grandeur et je réponds par une phrase."])}`],
+ ["Schéma : partie, tout, comparaison",`${barSchema([["1 250 €",125,"#cfe3fb"],["? €",80,"#ffd9b0"]],"2 050 €")}Le tout fait 2 050 €, une partie fait 1 250 € : l'autre partie fait 2 050 − 1 250 = 800 €.`],
+ ["Les motifs qui grandissent",`${ROW(G(300,90,[["raw",[[10],[70,94],[160,184,208]].map(L=>L.map(x=>`<rect x="${x}" y="40" width="22" height="22" fill="#e2701b" stroke="#1f2a3a"/>`).join("")).join("")],["txt",21,82,"étape 1","#5a6472",12],["txt",94,82,"étape 2","#5a6472",12],["txt",196,82,"étape 3","#5a6472",12]]),`Je cherche ce qu'on [[ajoute]] à chaque étape. Ici : 1 carré de plus. À l'étape 10, il y aura 10 carrés.`)}${KEY("On peut faire un tableau : étape → nombre d'éléments, pour voir la régularité.")}`]];
+L2["cm2-angles"]=[
+ ["L'unité : le degré",`Un angle se mesure en degrés (°) avec un rapporteur.${ROW(svgAngle(90)+"<br>angle droit : <b>90°</b>",svgAngle(180)+"<br>angle plat : <b>[[180°]]</b>")}`],
+ ["Mesurer avec le rapporteur",`${STEPS(["Je place le centre du rapporteur sur le sommet de l'angle.","J'aligne la ligne du 0 sur un côté.","Je lis la mesure sur la graduation qui part de ce 0, là où passe l'autre côté."])}${ATT("Le rapporteur a deux graduations : on lit celle qui commence à 0 sur le côté choisi. Un angle aigu mesure moins de 90°.")}`],
+ ["Calculer des angles",`${ROW(G(220,160,[["L",30,140,200,140],["L",30,140,30,10],["L",30,140,160,65,"#1f5fae"],["arc",30,140,48,0,30,"#e2701b","30°",70],["arc",30,140,32,30,90,"#2e8540","?",50],["ra",30,140,-90,12]]),`Si un angle droit (90°) est partagé en deux angles et que l'un mesure 30°, l'autre mesure 90 − 30 = [[60°]].`)}`]];
+L2["cm2-durees"]=[
+ ["Les unités de temps",`${TAB(null,[["1 min","60 s"],["1 h","60 min = 3 600 s"],["1 jour","24 h"],["1 an","365 jours (366 les années bissextiles)"],["1 siècle","[[100]] ans"]])}`],
+ ["Calculer une durée",`On avance par bonds jusqu'aux heures rondes.${EX(`De 9 h 45 à 11 h 10 :${frise(["9 h 45","10 h","11 h","11 h 10"],["15 min","1 h","10 min"])}15 min + 1 h + 10 min = <b>1 h 25 min</b>.`)}`],
+ ["Ajouter des durées",`On ajoute les heures, puis les minutes. Si on dépasse 60 min, on fait [[1 h]].${EX("2 h 45 min + 1 h 30 min = 3 h 75 min = 3 h + 60 min + 15 min = <b>4 h 15 min</b>")}`],
+ ["Convertir",`${EX("2 h 15 min = 2 × 60 + 15 = 135 min · 200 min = 3 × 60 + 20 = 3 h 20 min")}`]];
+L2["cm2-geometrie"]=[
+ ["Droites",`${ROW(G(200,140,[["L",20,120,180,120],["L",90,20,90,135,"#1f5fae"],["ra",90,120,-90]]),G(200,140,[["L",10,40,190,30,"#2e8540"],["L",10,110,190,100,"#2e8540"]]))}Perpendiculaires : elles se coupent en formant un angle droit. Parallèles : elles ne se coupent [[jamais]].`],
+ ["Le cercle",`${ROW(G(200,180,[["circ",100,90,70,"#1f5fae"],["pt","O",100,90,"b"],["pt","M",170,90,"r"],["seg","O","M","#e2701b",3]]),`Rayon = distance du centre O à un point M du cercle. Diamètre = 2 × rayon. Tous les points du cercle sont à la même distance du centre.`)}`],
+ ["Les triangles particuliers",`${ROW(G(150,142,[["pt","A",20,115,"b"],["pt","B",130,115,"b"],["pt","C",75,20,"t"],["poly",["A","B","C"],"#ffd9b0"],["tick","A","C"],["tick","B","C"]])+"<br><b>isocèle</b> : 2 côtés égaux",G(150,142,[["pt","A",20,115,"b"],["pt","B",130,115,"b"],["pt","C",75,20,"t"],["poly",["A","B","C"],"#cfe3fb"],["tick","A","C",2],["tick","B","C",2],["tick","A","B",2]])+"<br><b>équilatéral</b> : 3 côtés égaux",G(150,142,[["pt","A",20,115,"b"],["pt","B",130,115,"b"],["pt","C",20,25,"t"],["poly",["A","B","C"],"#c8f4ef"],["ra",20,115,-90]])+"<br><b>rectangle</b> : un angle droit")}Les petits traits (le codage) montrent les côtés de [[même longueur]].`],
+ ["Les quadrilatères",`${TAB(["Figure","Côtés","Angles"],[["Carré","4 côtés égaux","4 angles droits"],["Rectangle","côtés opposés égaux","4 angles droits"],["Losange","4 côtés égaux","pas forcément droits"]])}`]];
+L2["cm2-symetrie"]=[
+ ["Le principe",`Deux figures sont symétriques par rapport à une droite (l'<b>axe</b>) si elles se superposent quand on plie le long de cet axe.${ATT("La figure symétrique est « retournée » comme dans un miroir.")}`],
+ ["Sur quadrillage",`${ROW(svgGridShape([[0,1],[1,1],[1,2],[2,0],[5,1],[4,1],[4,2],[3,0]],6,4,"#6a3fc1").replace("</svg>",`<line x1="${3*26+2}" y1="0" x2="${3*26+2}" y2="108" stroke="#B42318" stroke-width="3" stroke-dasharray="8 5"/></svg>`),`Chaque case et sa symétrique sont à la [[même distance]] de l'axe, de part et d'autre. Je compte les carreaux jusqu'à l'axe, puis autant de l'autre côté.`)}`],
+ ["Construire le symétrique d'un point",`${ROW(G(240,150,[["L",120,5,120,145,"#B42318",2.5,"8 5"],["pt","A",50,60,"l"],["pt","A'",190,60,"r"],["seg","A","A'","#1f5fae",1.5,"4 4"],["ra",120,60,0,10],["tick","A","A'",1]]),`${STEPS(["Je trace la perpendiculaire à l'axe passant par A (équerre).","Je reporte la distance de l'autre côté (règle ou compas) : j'obtiens A'."])}`)}`],
+ ["Les axes d'une figure",`Une figure peut avoir un axe de symétrie : le rectangle en a 2, le carré [[4]], le cercle une infinité.`]];
+L2["cm2-espace"]=[
+ ["Faces, arêtes, sommets",`${ROW(svgSolid("cube"),`Un cube a 6 faces (des carrés), [[12]] arêtes et 8 sommets. Sur le dessin en perspective, les arêtes cachées sont en pointillés.`)}`],
+ ["Les patrons",`${ROW(svgNet([[1,0],[0,1],[1,1],[2,1],[3,1],[1,2]])+"<br>patron du cube",svgNet([[0,1],[1,1],[2,1],[3,1],[1,0],[2,2]],26,"#ffd9b0")+"<br>autre patron du cube")}Pour vérifier un patron, j'imagine le pliage : une face sert de fond, les autres se relèvent autour. Deux faces ne doivent pas se recouvrir.`],
+ ["Assemblages de cubes",`${ROW(svgIso([[3,1],[2,1]]),`Pour compter les cubes, je compte la <b>hauteur de chaque pile</b> et j'additionne : 3 + 1 + 2 + 1 = 7 cubes. Sans oublier les cubes [[cachés]] sous les autres !`)}`],
+ ["Vues de dessus, de face, de côté",`${ROW(svgGridShape([[0,0],[1,0],[0,1],[1,1]],2,2,"#9fd3f5",30)+"<br>vue de dessus",svgGridShape([[0,0],[0,1],[0,2],[1,2]],2,3,"#5fb0e5",30)+"<br>vue de face")}Chaque vue montre le solide comme si on le regardait d'un seul côté, à plat.`]];
+L2["cm2-donnees"]=[
+ ["Les diagrammes",`${ROW(svgBars(["Foot","Danse","Judo"],[12,8,5],"élèves"),svgPie([{l:"Foot",v:12},{l:"Danse",v:8},{l:"Judo",v:5}]))}Diagramme en barres : on compare les hauteurs. Diagramme circulaire (« camembert ») : chaque part montre une partie du [[total]].`],
+ ["Lire une proportion",`Sur 25 élèves, 12 font du foot : c'est un peu moins de la moitié. La part du foot est un peu moins qu'un demi-disque.`],
+ ["Les probabilités",`${ROW(bag([["#d92d20",3],["#1f5fae",5]]),`Le sac contient 8 billes : 3 rouges et 5 bleues. Si on tire une bille au hasard, on a <b>3 chances sur 8</b> de tirer une rouge : la probabilité est 3/8. Pour une bleue : [[5/8]].`)}`]];
+L2["cm2-propor"]=[
+ ["Reconnaître",`Une situation est proportionnelle si, quand une quantité est multipliée par 2 (ou 3, ou 10…), l'autre est aussi multipliée par [[2]] (ou 3, ou 10…).${propTab(["3","6","9","12"],["60 g","120 g","180 g","240 g"],"Crêpes","Farine","× 20")}`],
+ ["Les méthodes",`${TAB(["Méthode","Exemple (3 crêpes → 60 g)"],[["Multiplier","6 crêpes = 2 × 3 → 2 × 60 = 120 g"],["Additionner","9 crêpes = 3 + 6 → 60 + 120 = 180 g"],["Passer par l'unité","1 crêpe → 60 ÷ 3 = 20 g ; 7 crêpes → 7 × 20 = 140 g"],["Coefficient","farine = crêpes × 20"]])}`],
+ ["Pourcentages et échelles",`Ce sont aussi des situations de proportionnalité : 10 % de 80 €, c'est 8 € ; sur un plan au 1/100, 1 cm représente 100 cm, soit [[1 m]].`],
+ ["Attention",`${ATT("Avant de calculer, vérifie que la situation est proportionnelle. Exemple non proportionnel : un taxi qui fait payer 3 € de prise en charge + 2 € par km.")}`]];
+L2["cm2-algo"]=[
+ ["Un programme",`Un programme est une suite d'instructions qu'un ordinateur (ou un lutin) exécute <b>dans l'ordre</b>, de haut en bas.${script(blk("quand le drapeau est cliqué","ev"),blk("stylo en position d'écriture","pe"),blk("avancer de (50) pas"),blk("tourner ↻ de (90) degrés"))}`],
+ ["La boucle « répéter »",`${ROW(script(blk("quand le drapeau est cliqué","ev"),bkC("répéter (4) fois",[blk("avancer de (50) pas"),blk("tourner ↻ de (90) degrés")]))+"",`Au lieu d'écrire 4 fois les mêmes blocs, on utilise une <b>boucle</b> : les blocs à l'intérieur sont répétés. Ce programme trace un [[carré]] : 4 côtés et 4 angles droits.${G(120,120,[["L",20,100,100,100,"#0fbd8c",3],["L",100,100,100,20,"#0fbd8c",3],["L",100,20,20,20,"#0fbd8c",3],["L",20,20,20,100,"#0fbd8c",3]])}`)}${KEY("Pour un triangle équilatéral : répéter 3 fois, tourner de 120°. Pour un hexagone : 6 fois, 60°.")}`],
+ ["La condition « si… alors… sinon »",`${script(bkC("si <touche le bord ?> alors",[blk("tourner ↻ de (180) degrés")],"ct","sinon",[blk("avancer de (10) pas")]))}<p>Le programme <b>teste</b> une condition. Si elle est vraie, il fait les blocs du haut ; sinon, ceux du bas. Le lutin fait demi-tour quand il touche le bord, sinon il [[avance]].</p>`],
+ ["Lire un programme",`${STEPS(["Je pars de la position de départ.","J'exécute chaque bloc l'un après l'autre (je peux dessiner sur une feuille).","Pour une boucle, je compte les répétitions."])}`]];
+L2["cm2-aires"]=[
+ ["Aire du rectangle",`${ROW(svgGridShape([0,1,2,3,4].flatMap(x=>[[x,0],[x,1],[x,2]]),6,4,"#2e8540",28),`Un rectangle de 5 cm sur 3 cm contient 3 rangées de 5 carrés de 1 cm² : 5 × 3 = 15 cm².<br><b>Aire du rectangle = longueur × [[largeur]]</b>`)}`],
+ ["Aire du carré",`Aire du carré = côté × côté.${EX("Un carré de 7 m de côté : 7 × 7 = <b>49 m²</b>.")}${ATT("Les deux longueurs doivent être dans la même unité. 2 m × 50 cm : j'écris 200 cm × 50 cm = 10 000 cm², ou 2 m × 0,5 m = 1 m².")}`],
+ ["Figures composées",`${ROW(G(240,150,[["raw",`<path d="M20 130 L220 130 L220 70 L120 70 L120 20 L20 20 Z" fill="#c8f4ef" stroke="#1f2a3a" stroke-width="2.5"/><line x1="120" y1="70" x2="120" y2="130" stroke="#B42318" stroke-dasharray="6 4" stroke-width="2"/>`],["txt",70,85,"A",'#1f5fae',20],["txt",170,108,"B",'#e2701b',20]]),`On découpe la figure en rectangles, on calcule l'aire de chaque morceau, puis on [[additionne]].`)}`],
+ ["Les unités d'aire",`cm², dm², m². 1 m² = 100 dm² (un carré de 1 m de côté contient 10 × 10 carrés de 1 dm).`],
+ ["Le tableau des aires",`Pour les aires, chaque unité a <b>deux colonnes</b> : on écrit deux chiffres par unité.${convTab(["km²","hm²","dam²","m²","dm²","cm²","mm²"],[{v:"3",u:"m²",to:"dm²",txt:"3 m² = <b>300 dm²</b>"},{v:"4,5",u:"dm²",to:"cm²",txt:"4,5 dm² = <b>450 cm²</b>"}],2)}`]];
+/* ---------------- 6e ---------------- */
+L2["6-entiers-dec"]=[
+ ["Écritures d'un nombre décimal",`${numTab("3,47",{cols:3})}3,47 = 3 + 4/10 + 7/100 = 347/100 = 3 + 47/100.<br>3 est la <b>partie entière</b>, 47 centièmes la <b>partie décimale</b>.`],
+ ["Repérer sur une droite graduée",`Sur une droite graduée, chaque point a une [[abscisse]] : le nombre qui lui correspond.${svgLine(3,4,.1,[{v:3.4,t:"A"},{v:3.85,t:"B"}],v=>Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):false)}A(3,4) ; B est entre 3,8 et 3,9 : B(3,85).`],
+ ["Comparer et ranger",`${STEPS(["Je compare les parties entières.","Si elles sont égales, je compare les dixièmes, puis les centièmes…","Je peux compléter par des 0 : 5,3 = 5,30."])}${EX("Ordre croissant (du plus petit au plus grand) : 5,08 &lt; 5,3 &lt; 5,31 &lt; 6.")}${ATT("Ordre décroissant = du plus grand au plus petit.")}`]];
+L2["6-arrondis"]=[
+ ["Encadrer",`${svgLine(4,5,.1,[{v:4.37,t:"4,37"}],v=>Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):false)}4 &lt; 4,37 &lt; 5 (encadrement à l'unité) · 4,3 &lt; 4,37 &lt; 4,4 (au [[dixième]]).`],
+ ["Arrondir",`L'arrondi est la valeur la plus <b>proche</b>.${STEPS(["Je repère le rang demandé (unité, dixième…).","Je regarde le chiffre juste à droite.","S'il vaut 0, 1, 2, 3 ou 4 : je garde. S'il vaut 5, 6, 7, 8 ou 9 : j'augmente de 1."])}${EX("4,37 arrondi au dixième : le chiffre suivant est 7 → <b>4,4</b>. Arrondi à l'unité : 3 dixièmes → <b>4</b>.")}`],
+ ["Ordre de grandeur",`Pour vérifier un résultat, je calcule avec des nombres arrondis faciles.${EX("48 × 21 ≈ 50 × 20 = 1 000. Si je trouve 10 080, je sais que je me suis trompé (le vrai résultat est 1 008).")}`]];
+L2["6-calcul"]=[
+ ["× 10, × 100, × 0,1…",`× 10 : les chiffres avancent d'un rang (le nombre devient 10 fois plus grand). × 0,1 : c'est [[diviser par 10]].${TAB(["Calcul","Résultat"],[["2,58 × 10","25,8"],["2,58 × 100","258"],["2,58 × 0,1","0,258"],["2,58 × 0,01","0,0258"]])}`],
+ ["Multiplier deux décimaux",`${STEPS(["J'enlève les virgules et je multiplie les entiers.","Je compte les chiffres après la virgule dans les deux facteurs.","Je place la virgule pour en avoir autant au résultat."])}${ROW(poseOp("×",24,13),`2,4 × 1,3 : 24 × 13 = 312. Il y a 1 + 1 = 2 chiffres après la virgule, donc <b>3,12</b>.`)}${KEY("Ordre de grandeur : 2 × 1 = 2, et 3,12 est proche de 3 : c'est cohérent.")}`],
+ ["Les priorités",`Dans un calcul sans parenthèses, on fait d'abord les × et les ÷, puis les + et les − (de gauche à droite).${EX("5 + 3 × 4 = 5 + 12 = 17 (et pas 32) · (5 + 3) × 4 = 32")}`]];
+L2["6-divisions"]=[
+ ["La division euclidienne",`${ROW(poseDiv(87,6),`87 ÷ 6 : quotient 14, reste 3.<br><b>87 = 6 × 14 + 3</b> avec 3 &lt; 6.<br>Le reste est toujours [[plus petit]] que le diviseur.`)}${TAB(["dividende","diviseur","quotient","reste"],[["87","6","14","3"]])}`],
+ ["Poser la division",`${ROW(poseDiv(1652,7),`${STEPS(["Je prends assez de chiffres pour pouvoir diviser (16).","Combien de fois 7 dans 16 ? 2 fois (14). Reste 2.","J'abaisse le chiffre suivant et je recommence."])}`)}`],
+ ["Division décimale",`On peut continuer la division après la virgule en ajoutant des zéros.${EX("15 ÷ 4 = 3,75 : après 3 (reste 3), on met la virgule au quotient, on abaisse un 0 : 30 ÷ 4 = 7 reste 2, puis 20 ÷ 4 = 5.")}`],
+ ["Multiples et diviseurs",`Si la division de a par b tombe juste (reste 0), a est un multiple de b et b est un [[diviseur]] de a.${TAB(["Critère","Le nombre est divisible par…"],[["chiffre des unités pair","2"],["se termine par 0 ou 5","5"],["somme des chiffres divisible par 3","3"],["somme des chiffres divisible par 9","9"]])}`]];
+L2["6-fractions"]=[
+ ["La fraction-quotient",`7/4 est le nombre qui, multiplié par 4, donne 7 : 4 × 7/4 = 7. C'est aussi le quotient 7 ÷ 4 = [[1,75]].`],
+ ["Fractions égales",`On peut multiplier (ou diviser) le numérateur et le dénominateur par le <b>même</b> nombre.${ROW(svgFracBar(2,3),svgFracBar(8,12))}2/3 = (2 × 4)/(3 × 4) = 8/12. Simplifier : 15/20 = 3/4 (on divise par 5).`],
+ ["Placer et comparer",`${svgLine(0,2,1/4,[{v:3/4,t:"3/4"},{v:5/4,t:"5/4"}],v=>Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):false)}Même dénominateur : on compare les numérateurs. Sinon, on écrit les fractions avec le même dénominateur : 2/3 = 8/12 et 3/4 = 9/12, donc 2/3 &lt; 3/4.`],
+ ["Calculer",`${TAB(["Calcul","Résultat"],[["2/7 + 4/7","6/7"],["5 × 2/3","10/3"],["1/2 + 1/6","3/6 + 1/6 = 4/6"]])}${ATT("On n'additionne jamais les dénominateurs.")}`],
+ ["Fraction d'une quantité",`Prendre les 3/5 de 40 : 40 ÷ 5 × 3 = 24, ou 40 × 3 ÷ 5 = 24.`]];
+L2["6-pourcentages"]=[
+ ["Qu'est-ce qu'un pourcentage ?",`${ROW(grid100(25),`25 % signifie « 25 sur 100 » : 25 % = 25/100 = 0,25. Ici, 25 carreaux sur 100 sont coloriés : c'est le [[quart]].`)}`],
+ ["Pourcentages à connaître",`${TAB(["Pourcentage","Fraction","Je calcule…"],[["50 %","1/2","la moitié"],["25 %","1/4","le quart"],["10 %","1/10","÷ 10"],["75 %","3/4","3 quarts"],["100 %","1","le tout"]])}`],
+ ["Appliquer un pourcentage",`Prendre t % d'un nombre : nombre × t ÷ 100.${EX("30 % de 80 € : 80 × 30 ÷ 100 = <b>24 €</b>. Ou : 10 % de 80 = 8, donc 30 % = 3 × 8 = 24.")}`],
+ ["Exprimer une proportion",`${propTab(["20","100"],["12","?"],"Élèves en tout","Élèves à vélo","× 0,6")}12 élèves sur 20 : 12/20 = 60/100 = <b>60 %</b>.`]];
+L2["6-algebre"]=[
+ ["Les motifs qui grandissent",`${G(330,80,[["raw",[1,2,3].map((k,j)=>`<g transform="translate(${[10,70,160][j]},20)">`+Array.from({length:k},(_,i)=>{const B=q=>[q*26,44],T=q=>[13+q*26,6];const P=i%2===0?[B(i/2),B(i/2+1),T(i/2)]:[T((i-1)/2),T((i+1)/2),B((i+1)/2)];return `<polygon points="${P.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#e2701b" stroke-width="3" stroke-linejoin="round"/>`}).join("")+`</g>`).join("")]])}<br>Étape 1 : 3 allumettes. Étape 2 : 5 allumettes. Étape 3 : 7. On ajoute <b>2</b> allumettes à chaque étape.${TAB(["Étape","1","2","3","4","10"],[["Allumettes","3","5","7","9","[[21]]"]],{rh:1})}${KEY("À l'étape n : 1 + 2 × n allumettes.")}`],
+ ["Les programmes de calcul",`Un programme de calcul enchaîne des opérations sur un nombre choisi.${EX("Choisir un nombre → le multiplier par 4 → ajouter 3.<br>Avec 5 : 5 × 4 = 20, 20 + 3 = <b>23</b>. Avec 0 : 3.")}`],
+ ["Utiliser une lettre",`On peut écrire le programme pour n'importe quel nombre n : <b>4 × n + 3</b>. Remplacer n par 5, c'est le tester avec 5.`],
+ ["Retrouver le nombre de départ",`On remonte avec les opérations inverses : 23 → − 3 → 20 → ÷ 4 → [[5]].`]];
+L2["6-perimetres"]=[
+ ["Périmètre d'un polygone",`${ROW(G(240,150,[["pt","A",30,125,"b"],["pt","B",210,125,"b"],["pt","C",170,30,"t"],["pt","D",50,50,"tl"],["poly",["A","B","C","D"],"#c8f4ef"],["txt",120,145,"6 cm","#1f2a3a",14],["txt",205,75,"3,5 cm","#1f2a3a",14,"start"],["txt",110,32,"4 cm","#1f2a3a",14],["txt",30,90,"2,5 cm","#1f2a3a",14,"end"]]),`Le périmètre est la longueur du tour : on [[additionne]] les longueurs des côtés.<br>6 + 3,5 + 4 + 2,5 = 16 cm.`)}`],
+ ["Formules",`${TAB(["Figure","Périmètre"],[["Carré de côté c","4 × c"],["Rectangle (L, l)","2 × (L + l)"],["Cercle de diamètre d","π × d"]])}`],
+ ["Le périmètre du cercle",`${ROW(G(170,150,[["circ",85,75,60,"#1f5fae"],["L",25,75,145,75,"#e2701b",3],["txt",85,68,"d","#e2701b",16]]),`Le périmètre du cercle est un peu plus de 3 fois son diamètre : <b>P = π × d</b>, avec π ≈ 3,14.<br>Diamètre 10 cm : P ≈ 3,14 × 10 = [[31,4]] cm.`)}${KEY("On peut aussi écrire P = 2 × π × r (r = rayon).")}`]];
+L2["6-aires"]=[
+ ["Aire du rectangle et du carré",`${ROW(svgGridShape([0,1,2,3].flatMap(x=>[[x,0],[x,1],[x,2]]),5,4,"#2e8540",26),`Rectangle : <b>L × l</b> (ici 4 × 3 = 12 carreaux). Carré : <b>c × c</b>.`)}`],
+ ["Aire du triangle rectangle",`${ROW(G(220,140,[["raw",`<rect x="20" y="20" width="180" height="100" fill="none" stroke="#9aa3ad" stroke-dasharray="6 4" stroke-width="2"/><polygon points="20,120 200,120 20,20" fill="#ffd9b0" stroke="#1f2a3a" stroke-width="2.5"/>`],["ra",20,120,-90]]),`Un triangle rectangle est la [[moitié]] d'un rectangle : aire = (L × l) ÷ 2.`)}`],
+ ["Aire d'un disque",`Aire du disque = π × r × r (r = rayon). Rayon 3 cm : π × 3 × 3 ≈ 28,3 cm².`],
+ ["Les unités d'aire",`Pour les aires, on passe d'une unité à la suivante en multipliant par 100 : 1 m² = 100 dm².${convTab(["km²","hm²","dam²","m²","dm²","cm²","mm²"],[{v:"2,5",u:"m²",to:"cm²",txt:"2,5 m² = <b>25 000 cm²</b>"},{v:"700",u:"mm²",to:"cm²",txt:"700 mm² = <b>7 cm²</b>"}],2)}`],
+ ["Aire et périmètre",`${ATT("Ne confonds pas : le périmètre est une longueur (cm), l'aire une surface (cm²).")}`]];
+L2["6-volumes"]=[
+ ["Qu'est-ce que le volume ?",`Le volume mesure la place occupée par un solide. Le cm³ est le volume d'un cube de 1 cm de côté.`],
+ ["Compter les cubes",`${ROW(isoBox(4,3,2),`Une couche contient 4 × 3 = 12 cubes. Il y a 2 couches : 12 × 2 = [[24]] cubes.`)}`],
+ ["Volume du pavé droit",`<b>V = longueur × largeur × hauteur</b>.${EX("Pavé de 4 cm × 3 cm × 2 cm : V = 4 × 3 × 2 = 24 cm³.")}`],
+ ["Volume et contenance",`1 dm³ = 1 L · 1 cm³ = 1 mL. Un cube de 10 cm de côté contient exactement [[1 litre]].`]];
+L2["6-angles"]=[
+ ["Nommer un angle",`${ROW(G(220,150,[["pt","A",200,130,"r"],["pt","B",30,130,"b"],["pt","C",160,30,"t"],["seg","B","A"],["seg","B","C"],["arc",30,130,40,0,32]]),`L'angle de sommet B, formé par [BA) et [BC), se note <b>ABC</b> avec un chapeau : la lettre du milieu est toujours le [[sommet]].`)}`],
+ ["Mesurer avec le rapporteur",`${STEPS(["Je place le centre du rapporteur sur le sommet.","J'aligne la ligne du 0 sur un côté de l'angle.","Je lis sur la graduation qui part de ce 0."])}${ATT("Avant de lire, je regarde si l'angle est aigu (moins de 90°) ou obtus (plus de 90°) : ça évite de lire la mauvaise graduation.")}`],
+ ["Construire un angle",`${STEPS(["Je trace un côté et je marque le sommet.","Je place le rapporteur (centre sur le sommet, 0 sur le côté).","Je fais un point à la mesure voulue, puis je trace le 2e côté."])}`],
+ ["Angles du triangle",`${ROW(G(220,140,[["pt","A",20,120,"b"],["pt","B",200,120,"b"],["pt","C",80,25,"t"],["poly",["A","B","C"],"#fff6d9"],["txt",48,112,"60°","#e2701b",14],["txt",168,112,"35°","#e2701b",14],["txt",82,55,"85°","#e2701b",14]]),`La somme des angles d'un triangle vaut toujours <b>180°</b> : 60 + 35 + 85 = 180.`)}`]];
+L2["6-durees"]=[
+ ["Les conversions",`1 h = 60 min = 3 600 s. 1 jour = 24 h.${ATT("Les durées ne sont pas des nombres décimaux comme les autres : 2,5 h = 2 h 30 min (et non 2 h 50 min), car 0,5 h = la moitié de 60 min.")}`],
+ ["Calculer une durée",`${frise(["8 h 40","9 h","11 h","11 h 25"],["20 min","2 h","25 min"])}De 8 h 40 à 11 h 25 : 20 min + 2 h + 25 min = <b>2 h 45 min</b>.`],
+ ["Additionner des durées",`On additionne les heures et les minutes séparément, puis on transforme 60 min en [[1 h]].${EX("1 h 50 min + 2 h 35 min = 3 h 85 min = <b>4 h 25 min</b>.")}`],
+ ["Soustraire des durées",`${EX("3 h 10 min − 1 h 45 min : je transforme 3 h 10 min en 2 h 70 min, puis 2 h 70 − 1 h 45 = <b>1 h 25 min</b>.")}`]];
+L2["6-cercle"]=[
+ ["Distance et milieu",`${ROW(G(260,80,[["pt","A",20,50,"b"],["pt","I",130,50,"b"],["pt","B",240,50,"b"],["seg","A","B"],["tick","A","I",2],["tick","I","B",2]]),`Le milieu I de [AB] est sur le segment et à égale distance des extrémités : IA = IB = AB ÷ 2. Les petits traits (le codage) montrent des longueurs [[égales]].`)}`],
+ ["Cercle et disque",`${ROW(G(220,190,[["circ",110,95,75,"#1f5fae","#e8f2fc"],["pt","O",110,95,"b"],["pt","M",185,95,"r"],["seg","O","M","#e2701b",3],["pt","E",55,44,"tl"],["pt","F",165,146,"br"],["seg","E","F","#2e8540",2.5],["pt","G",60,150,"bl"],["pt","H",180,70,"r"],["seg","G","H","#6a3fc1",2.5]]),`Le cercle de centre O et de rayon r est formé de tous les points situés à la distance r de O. Le <b>disque</b> contient aussi les points à l'intérieur.`)}${TAB(["Mot","Définition"],[["Rayon [OM]","relie le centre à un point du cercle"],["Diamètre [EF]","corde qui passe par le centre (2 × rayon)"],["Corde [GH]","relie deux points du cercle"]])}`],
+ ["Construire",`${STEPS(["Je prends l'écartement du rayon sur la règle.","Je pique sur le centre et je trace sans changer l'écartement."])}Le diamètre est la plus [[longue]] corde du cercle.`]];
+L2["6-mediatrice"]=[
+ ["La médiatrice",`${ROW(G(240,190,[["pt","A",40,110,"l"],["pt","B",200,110,"r"],["seg","A","B"],["L",120,10,120,185,"#1f5fae",2.5],["ra",120,110,-90,12],["tick","A","B",0],["raw",`<line x1="78" y1="102" x2="82" y2="118" stroke="#B42318" stroke-width="2.5"/><line x1="158" y1="102" x2="162" y2="118" stroke="#B42318" stroke-width="2.5"/>`],["pt","M",120,40,"r"],["seg","M","A","#e2701b",1.5,"4 4"],["seg","M","B","#e2701b",1.5,"4 4"]]),`La médiatrice de [AB] est la droite <b>perpendiculaire</b> à [AB] qui passe par son <b>milieu</b>.`)}`],
+ ["La propriété",`Tout point de la médiatrice est à [[égale distance]] de A et de B : ci-dessus, MA = MB. Et réciproquement.`],
+ ["Construire au compas",`${STEPS(["Je pique en A et je trace un arc de chaque côté de [AB] (écartement plus grand que la moitié de AB).","Même écartement, je pique en B et je trace deux arcs.","Les arcs se coupent en deux points : je trace la droite qui passe par ces deux points."])}`],
+ ["La bissectrice",`${ROW(G(220,150,[["pt","O",20,130,"b"],["L",20,130,210,130],["L",20,130,170,20],["L",20,130,200,71,"#2e8540",2.5,"6 4"],["arc",20,130,60,0,18,"#e2701b"],["arc",20,130,70,18,36,"#e2701b"]]),`La bissectrice partage un angle en deux angles de [[même mesure]].`)}`]];
+L2["6-triangles"]=[
+ ["Les triangles particuliers",`${ROW(G(150,142,[["pt","A",20,115,"b"],["pt","B",130,115,"b"],["pt","C",75,20,"t"],["poly",["A","B","C"],"#ffd9b0"],["tick","A","C"],["tick","B","C"]])+"<br><b>isocèle</b> en C",G(150,142,[["pt","A",20,115,"b"],["pt","B",130,115,"b"],["pt","C",75,20,"t"],["poly",["A","B","C"],"#cfe3fb"],["tick","A","C",2],["tick","B","C",2],["tick","A","B",2]])+"<br><b>équilatéral</b>",G(150,142,[["pt","A",20,115,"b"],["pt","B",130,115,"b"],["pt","C",20,25,"t"],["poly",["A","B","C"],"#c8f4ef"],["ra",20,115,-90]])+"<br><b>rectangle</b> en A")}`],
+ ["Construire un triangle",`${ROW(G(240,170,[["pt","A",30,150,"b"],["pt","B",210,150,"b"],["seg","A","B"],["arc",30,150,142,38,64,"#9aa3ad"],["arc",210,150,142,116,142,"#9aa3ad"],["pt","C",120,40,"t"],["seg","A","C","#1f5fae"],["seg","B","C","#1f5fae"]]),`${STEPS(["Je trace [AB] à la règle.","Compas écarté de AC : je pique en A, je trace un arc.","Compas écarté de BC : je pique en B, je trace un arc.","Les arcs se coupent en C."])}`)}`],
+ ["L'inégalité triangulaire",`Dans un triangle, chaque côté est plus petit que la somme des deux autres.${ATT("Avec 3 cm, 4 cm et 9 cm, impossible : 3 + 4 = 7 &lt; 9. Les arcs ne se croisent pas.")}`],
+ ["La somme des angles",`La somme des trois angles d'un triangle vaut toujours [[180°]]. Dans un triangle équilatéral, chaque angle mesure 60°.`],
+ ["Le cercle circonscrit",`Les trois médiatrices d'un triangle se coupent en un même point : le centre du cercle qui passe par les trois sommets.`]];
+L2["6-symetrie"]=[
+ ["Définition",`${ROW(G(240,150,[["L",120,5,120,145,"#B42318",2.5,"8 5"],["txt",128,20,"(d)","#B42318",15,"start"],["pt","A",50,60,"l"],["pt","A'",190,60,"r"],["seg","A","A'","#1f5fae",1.5,"4 4"],["ra",120,60,0,10],["raw",`<line x1="83" y1="54" x2="87" y2="66" stroke="#B42318" stroke-width="2.5"/><line x1="153" y1="54" x2="157" y2="66" stroke="#B42318" stroke-width="2.5"/>`]]),`Le symétrique de A par rapport à la droite (d) est le point A' tel que (d) est la [[médiatrice]] de [AA'] : (AA') est perpendiculaire à (d), et A et A' sont à la même distance de (d).`)}`],
+ ["Construire le symétrique",`${STEPS(["Avec l'équerre, je trace la perpendiculaire à (d) passant par A.","Je mesure la distance de A à (d).","Je reporte la même distance de l'autre côté : c'est A'."])}${KEY("Pour une figure, je construis le symétrique de chaque sommet, puis je relie dans le même ordre.")}`],
+ ["Propriétés",`La symétrie axiale conserve les longueurs, les angles, les aires et l'alignement : la figure symétrique est la même figure, « retournée ».`],
+ ["Axes de symétrie",`${ROW(svgFig("rectangle",0,"#cfe3fb")+"<br>rectangle : 2 axes",svgFig("carre",0,"#ffd9b0")+"<br>carré : [[4]] axes",svgFig("losange",0,"#c8f4ef")+"<br>losange : 2 axes")}`]];
+L2["6-espace"]=[
+ ["Les solides",`${ROW(svgSolid("pave")+"<br>pavé droit",svgSolid("cylindre")+"<br>cylindre",svgSolid("pyramide")+"<br>pyramide",svgSolid("cone")+"<br>cône")}`],
+ ["Les patrons",`${ROW(svgNet([[1,0],[0,1],[1,1],[2,1],[3,1],[1,2]])+"<br>cube",`Un patron du cube a [[6]] faces carrées. Pour le pavé, les faces opposées sont deux rectangles identiques. Le patron d'un cylindre : 2 disques et un rectangle.`)}${G(230,150,[["raw",`<circle cx="60" cy="30" r="22" fill="#ffd9b0" stroke="#1f2a3a" stroke-width="2"/><rect x="30" y="52" width="180" height="60" fill="#cfe3fb" stroke="#1f2a3a" stroke-width="2"/><circle cx="60" cy="134" r="22" fill="#ffd9b0" stroke="#1f2a3a" stroke-width="2"/>`]],"patron du cylindre")}`],
+ ["Assemblages de cubes",`${ROW(svgIso([[2,1,1],[1,0,0]]),`Pour compter, je regarde chaque pile : 2 + 1 + 1 + 1 = 5 cubes. Je pense aux cubes [[cachés]] sous ceux du dessus.`)}`],
+ ["Les vues",`On peut dessiner un assemblage vu de dessus, de face ou de côté : chaque vue est un dessin à plat, formé de carrés.${ROW(svgGridShape([[0,0],[1,0],[2,0],[0,1]],3,2,"#9fd3f5",28)+"<br>vue de dessus",svgGridShape([[0,0],[0,1],[1,1],[2,1]],3,2,"#5fb0e5",28)+"<br>vue de face")}`]];
+L2["6-donnees"]=[
+ ["Organiser des données",`Un tableau permet de ranger des données ; un diagramme permet de les comparer d'un coup d'œil.${ROW(svgBars(["Bus","Vélo","Pied","Voiture"],[9,4,7,5],"élèves"),svgPie([{l:"Bus",v:9},{l:"Vélo",v:4},{l:"Pied",v:7},{l:"Voiture",v:5}]))}`],
+ ["La probabilité",`${ROW(bag([["#d92d20",2],["#1f5fae",3],["#2e8540",5]]),`Probabilité d'un événement = nombre d'issues favorables ÷ nombre d'issues possibles. Tirer une bille verte : 5 sur 10 = 5/10 = 1/2.`)}La probabilité est toujours comprise entre 0 (impossible) et [[1]] (certain).`],
+ ["La fréquence",`Si on répète beaucoup de fois une expérience, la fréquence d'un résultat (nombre de fois ÷ nombre d'essais) se rapproche de sa probabilité.${EX("Sur 600 lancers d'un dé, on obtient le 6 environ 100 fois : environ 1 fois sur 6.")}`]];
+L2["6-propor"]=[
+ ["Définition",`Deux grandeurs sont proportionnelles si on passe de l'une à l'autre en multipliant toujours par le <b>même nombre</b> : le coefficient de proportionnalité.${propTab(["2","5","8"],["3 €","7,50 €","12 €"],"Masse (kg)","Prix","× 1,5")}`],
+ ["Les procédures",`${TAB(["Procédure","Exemple : 2 kg coûtent 3 €"],[["Multiplier une colonne","6 kg = 3 × 2 kg → 3 × 3 = 9 €"],["Additionner deux colonnes","7 kg = 2 + 5 → 3 + 7,50 = 10,50 €"],["Passer par l'unité","1 kg → 3 ÷ 2 = 1,50 € ; 9 kg → 13,50 €"],["Coefficient","prix = masse × 1,5"]])}`],
+ ["Le produit en croix",`Quand on connaît 3 nombres d'un tableau de proportionnalité, on trouve le 4e :${crossProd("4","10","6","Litres","Prix (€)")}4 L → 10 € et 6 L → ? : ? = 10 × 6 ÷ 4 = [[15]] €.`],
+ ["Reconnaître",`${ATT("Vérifie que la situation est proportionnelle ! Le prix d'un forfait, l'âge et la taille… ne le sont pas.")}`]];
+L2["6-echelles"]=[
+ ["Qu'est-ce qu'une échelle ?",`Sur un plan ou une carte, les longueurs sont réduites, toutes de la même façon : elles sont [[proportionnelles]] aux longueurs réelles.${planScale()}`],
+ ["Lire une échelle",`Une échelle 1/100 signifie que 1 cm sur le plan représente 100 cm (1 m) en réalité.${propTab(["1","12","?"],["100","1 200","500"],"Plan (cm)","Réalité (cm)","× 100")}12 cm sur le plan → 1 200 cm = 12 m en vrai. 5 m (500 cm) en vrai → 500 ÷ 100 = 5 cm sur le plan.`],
+ ["Calculer une échelle",`Échelle = longueur sur le plan ÷ longueur réelle (dans la <b>même unité</b>).${EX("4 cm sur la carte pour 2 km = 200 000 cm : échelle 4/200 000 = 1/50 000.")}`],
+ ["L'échelle graphique",`Un segment indique la longueur réelle qu'il représente (ci-dessus : 2 cm ↔ 2 m). On peut mesurer avec la règle et comparer.`]];
+L2["6-algo"]=[
+ ["Instructions et ordre",`Un programme est une suite d'instructions exécutées <b>dans l'ordre</b>. Un événement (le drapeau, une touche) le démarre.${script(blk("quand le drapeau est cliqué","ev"),blk("aller à x: (0) y: (0)"),blk("stylo en position d'écriture","pe"),blk("avancer de (100) pas"))}`],
+ ["Les boucles",`${ROW(script(bkC("répéter (6) fois",[blk("avancer de (60) pas"),blk("tourner ↻ de (60) degrés")])),`Une boucle répète des instructions : ce script trace un hexagone régulier (6 côtés, on tourne de 360 ÷ 6 = 60° à chaque fois).<br>Il existe aussi <b>répéter indéfiniment</b> et <b>répéter jusqu'à ce que</b>.`)}${KEY("Pour un polygone régulier à n côtés : répéter n fois, tourner de 360 ÷ n degrés.")}`],
+ ["Les conditions",`${script(bkC("si <touche la couleur rouge ?> alors",[blk("ajouter (1) à (score)","va"),blk("dire (Bravo !) pendant (2) secondes","lo")],"ct","sinon",[blk("avancer de (5) pas")]))}<p>Une condition permet de <b>choisir</b> : si la condition est vraie, on fait les premiers blocs ; sinon, les autres.</p>`],
+ ["Les variables",`Une variable est une « boîte » qui porte un nom et contient une valeur qui peut changer (score, vies, compteur…).${script(blk("mettre (score) à (0)","va"),bkC("répéter (3) fois",[blk("ajouter (10) à (score)","va")]))}À la fin, score vaut [[30]].`],
+ ["Lire et corriger un programme",`${STEPS(["J'exécute le programme pas à pas, sur papier.","Je note la valeur des variables à chaque étape.","Si le résultat n'est pas celui attendu, je cherche le bloc à changer (un angle, un nombre de répétitions…)."])}`]];
+/* ---------------- cycle 2 : leçons complétées ---------------- */
+L2["cp-addition"]=[
+ ["Ajouter",`Ajouter, c'est mettre [[ensemble]]. On écrit avec le signe +.${EX(`${svgTen(3)} + ${svgTen(4)}<br>3 + 4 = 7`)}`],
+ ["Passer par 10",`8 + 5 : je fais 8 + 2 = [[10]], puis 10 + 3 = 13.${EX(svgTen(13))}${KEY("Retiens les compléments à 10 : 1 + 9, 2 + 8, 3 + 7, 4 + 6, 5 + 5.")}`],
+ ["Ajouter 10, ajouter 9",`+ 10 : le chiffre des [[dizaines]] augmente de 1 (34 + 10 = 44). + 9, c'est + 10 puis − 1 : 34 + 9 = 44 − 1 = 43.`],
+ ["L'addition posée",`On écrit les unités sous les unités et les dizaines sous les dizaines. On commence par les unités.${ROW(poseOp("+",34,25),`4 + 5 = 9 unités.<br>3 + 2 = 5 dizaines.<br>34 + 25 = 59.`)}`]];
+L2["cp-soustraction"]=[
+ ["Enlever",`Soustraire, c'est [[enlever]]. On écrit avec le signe −.${EX(`${svgTen(9)}<br>J'enlève 3 : 9 − 3 = 6`)}`],
+ ["Chercher le complément",`13 − 8 : je cherche combien il faut ajouter à 8 pour aller à 13. 8 + [[5]] = 13, donc 13 − 8 = 5.${barSchema([["8",8,"#cfe3fb"],["?",5,"#ffd9b0"]],"13")}`],
+ ["Casser une dizaine",`40 − 3 : je casse une dizaine. 40 = 30 + 10, et 10 − 3 = 7. Donc 40 − 3 = [[37]].${EX(svgBase10(0,3,0)+" et 10 unités : j'en enlève 3.")}`]];
+L2["cp-doubles"]=[
+ ["Le double",`Le double d'un nombre, c'est ce nombre 2 fois. Le double de 6, c'est 6 + 6 = [[12]].${EX(`${svgTen(6,"#1f5fae")} ${svgTen(6)}`)}`],
+ ["Les doubles à connaître",`${TAB(["Nombre","1","2","3","4","5","6","7","8","9","10"],[["Double","2","4","6","8","10","12","14","16","18","20"]],{rh:1})}Et aussi : double de 20 = 40, de 30 = 60, de 50 = 100.`],
+ ["La moitié",`La moitié de 12, c'est [[6]], car 6 + 6 = 12. Prendre la moitié, c'est partager en deux parts égales.${barSchema([["6",1,"#cfe3fb"],["6",1,"#cfe3fb"]],"12")}`]];
+L2["cp-fois"]=[
+ ["Des groupes égaux",`Quand il y a plusieurs groupes avec <b>le même nombre</b> d'objets, on peut compter plus vite.${EX(`${SV(260,46,[0,1,2].map(i=>`<g transform="translate(${8+i*86},8)"><rect x="-4" y="-4" width="80" height="30" rx="10" fill="#fff" stroke="#1f2a3a"/>${[0,1,2,3].map(j=>`<circle cx="${j*18+9}" cy="11" r="7" fill="#e2701b"/>`).join("")}</g>`).join(""),"3 groupes de 4")}<br>3 groupes de 4 : 4 + 4 + 4 = 12.`)}`],
+ ["Dire « fois »",`3 groupes de 4, c'est « 3 [[fois]] 4 ». On compte de 4 en 4 : 4, 8, 12.`],
+ ["Dans la vie",`2 mains de 5 doigts : 5 + 5 = 10 doigts. 4 roues pour chaque voiture : 2 voitures, c'est 4 + 4 = [[8]] roues.`]];
+L2["cp-problemes"]=[
+ ["Méthode",`${STEPS(["Je lis et je comprends l'[[histoire]].","Je cherche la <b>question</b>.","Je fais un dessin ou un schéma.","Je calcule et je réponds par une phrase."])}`],
+ ["Le tout et les parties",`Si je connais les deux <b>parties</b>, j'ajoute pour trouver le tout.${barSchema([["8 rouges",8,"#ffd9b0"],["5 jaunes",5,"#fff1a8"]],"? fleurs")}8 + 5 = 13 fleurs. Si je connais le tout et une partie, je cherche ce qui [[manque]].`],
+ ["Partager",`Partager 12 bonbons entre 3 enfants : je donne un bonbon à chacun, puis encore un… Chacun en a [[4]], car 4 + 4 + 4 = 12.`]];
+L2["cp-motifs"]=[
+ ["Les rangs",`Dans une file, on compte depuis le début : le [[premier]], le deuxième, le troisième…${rowHTML(ANIM.slice(0,5))}Le chat est premier (1<sup>er</sup>), le lapin est troisième (3<sup>e</sup>), la grenouille est cinquième (5<sup>e</sup>).`],
+ ["Les motifs",`Un motif est un petit groupe qui se [[répète]] toujours dans le même ordre.${EX('<span style="font-size:28px">🔴 🔵 🔴 🔵 🔴 🔵</span><br>Le motif « 🔴 🔵 » se répète.')}${EX('<span style="font-size:28px">⭐ ⭐ 🌙 ⭐ ⭐ 🌙 ⭐ …</span><br>Le motif « ⭐ ⭐ 🌙 » : après ⭐, il vient ⭐.')}`],
+ ["Trouver la suite",`${STEPS(["Je cherche le petit groupe qui revient.","Je le montre avec mon doigt à chaque fois.","Je continue dans le même ordre."])}`]];
+L2["cp-masses"]=[
+ ["Lourd ou léger",`Pour savoir quel objet est le plus [[lourd]], je peux le soupeser (le prendre dans mes mains) ou utiliser une balance.`],
+ ["La balance",`Le plateau le plus lourd [[descend]]. Le plateau le plus léger monte.${EX(svgBalance("🍉","🍎",true)+"<br>La pastèque est plus lourde que la pomme.")}`],
+ ["Attention",`${ATT("Un gros objet n'est pas toujours le plus lourd : un gros ballon est plus léger qu'une petite pierre !")}`]];
+L2["cp-donnees"]=[
+ ["Lire un tableau",`${TAB(["Fruit","Pomme","Banane","Fraise"],[["Nombre d'élèves","6","4","[[8]]"]],{rh:1})}Je cherche la bonne colonne : 8 élèves préfèrent la fraise.`],
+ ["Lire un diagramme",`${ROW(svgBars(["Pomme","Banane","Fraise"],[6,4,8],"élèves"),`Plus la barre est [[haute]], plus le nombre est grand. Je lis le nombre sur le côté, en face du haut de la barre.`)}`],
+ ["Comparer",`La fraise a la barre la plus haute : c'est le fruit le plus aimé. 8 − 4 = 4 : 4 élèves de plus aiment la fraise que la banane.`]];
+L2["ce1-addition"]=[
+ ["Calcul mental",`+ 9, c'est + 10 puis − 1. + 19, c'est + [[20]] puis − 1. 300 + 400 = 700 (3 centaines + 4 centaines).`],
+ ["Ajouter par morceaux",`36 + 47 : je décompose 47 en 40 + 7. 36 + 40 = 76, puis 76 + 7 = 83.${EX(svgLine(30,90,1,[{v:36,t:"36"},{v:76,t:"76"},{v:83,t:"83"}],v=>v%10===0))}`],
+ ["L'addition posée",`J'aligne les unités sous les unités. Quand la somme d'une colonne dépasse 9, j'écris une [[retenue]] dans la colonne suivante.${ROW(poseOp("+",248,135),`8 + 5 = 13 : j'écris 3, je retiens 1.<br>1 + 4 + 3 = 8.<br>2 + 1 = 3.<br>Résultat : 383.`)}`]];
+L2["ce1-soustraction"]=[
+ ["Calcul mental",`− 9, c'est − 10 puis [[+ 1]]. 52 − 7 : je recule jusqu'à 50, puis encore de 5 : 45.`],
+ ["Chercher l'écart",`83 − 27 : je peux avancer de 27 à 83 sur une droite : + 3 (30), + 50 (80), + 3 (83) : 3 + 50 + 3 = 56.${frise(["27","30","80","83"],["+ 3","+ 50","+ 3"])}`],
+ ["La soustraction posée",`J'aligne les unités. S'il n'y a pas assez d'unités en haut, j'ajoute 10 unités en haut, et 1 dizaine en bas dans la colonne de gauche.${ROW(poseOp("−",83,27),`3 − 7 : impossible. 13 − 7 = 6.<br>On ajoute 1 dizaine en bas : 2 + 1 = 3. 8 − 3 = 5.<br>Résultat : 56.`)}`],
+ ["Vérifier",`Pour vérifier 83 − 27 = 56, je calcule 56 + 27 = [[83]].`]];
+L2["ce1-masses"]=[
+ ["Les unités",`On mesure les masses en grammes (g) et en kilogrammes (kg). 1 kg = [[1 000]] g.`],
+ ["Peser",`${ROW(svgBalance("🍎","🧸",false),`On pose l'objet sur une balance. Une pomme pèse environ 150 [[g]]. Un enfant pèse environ 25 kg.`)}`],
+ ["Comparer",`Pour comparer 800 g et 1 kg, j'écris 1 kg = 1 000 g. Donc 800 g [[&lt;]] 1 kg.${TAB(["Objet","Masse"],[["une gomme","20 g"],["une plaquette de beurre","250 g"],["un paquet de farine","1 kg"],["un sac de pommes de terre","5 kg"]])}`]];
+L2["ce1-durees"]=[
+ ["Heures et minutes",`1 heure = [[60]] minutes. Une demi-heure = 30 minutes. Un quart d'heure = 15 minutes.${ROW(svgClock(3,0),svgClock(3,30),svgClock(3,15))}3 h · 3 h 30 (et demie) · 3 h 15 (et quart).`],
+ ["Calculer une durée",`Je compte de combien la grande aiguille avance, ou j'avance d'heure en heure.${frise(["9 h","10 h","11 h"],["1 h","1 h"])}De 9 h à 11 h, il s'écoule [[2]] heures.`],
+ ["Avec des minutes",`De 10 h à 10 h 30, la grande aiguille fait un demi-tour : 30 minutes.`]];
+L2["ce1-deplacements"]=[
+ ["Coder une case",`${ROW(svgMoveGrid(5,4,[1,2]),`Sur un quadrillage, une case se repère par une [[lettre]] (la colonne) et un nombre (la ligne). La case orange est B3.`)}`],
+ ["Coder un déplacement",`« 2 → » veut dire : avancer de [[2]] cases vers la droite. Les flèches : → droite, ← gauche, ↑ haut, ↓ bas.${EX(`Depuis B3 : <span class="mv">2&nbsp;→</span> puis <span class="mv">1&nbsp;↑</span> : j'arrive en D2.`)}`],
+ ["Suivre un programme",`${STEPS(["Je pose mon doigt sur la case de départ.","Je lis la première flèche et je déplace mon doigt.","Je fais pareil pour chaque flèche, dans l'ordre."])}`]];
+L2["ce1-donnees"]=[
+ ["Tableau à double entrée",`${TAB(["","Filles","Garçons"],[["CE1 A","12","[[10]]"],["CE1 B","11","13"]],{rh:1})}Je croise une ligne et une colonne : il y a 10 garçons en CE1 A.`],
+ ["Diagramme en barres",`${ROW(svgBars(["Chat","Chien","Lapin"],[7,11,4],"élèves"),`Je lis la hauteur de chaque barre. Pour savoir « combien de plus », je fais une [[soustraction]] : 11 − 7 = 4.`)}`]];
+L2["ce2-comparer"]=[
+ ["Comparer",`Le nombre qui a le plus de [[chiffres]] est le plus grand. S'ils ont autant de chiffres, je compare de gauche à droite.${numTab("3987",{cols:6})}${EX("3 987 &lt; 4 012 : 3 milliers &lt; 4 milliers.")}`],
+ ["Ranger",`Ranger dans l'ordre croissant, c'est du plus petit au plus grand : 1 250 &lt; 1 520 &lt; 2 105.`],
+ ["Droites graduées",`On peut graduer de 100 en 100 ou de [[1 000]] en 1 000.${svgLine(0,10000,1000,[{v:6000,t:"6 000"}],v=>v%5000===0)}${svgLine(2000,3000,100,[{v:2700,t:"2 700"}],v=>v%500===0)}`]];
+L2["ce2-calcul"]=[
+ ["Ajouter, soustraire",`+ 19, c'est + 20 puis − 1. − 18, c'est − 20 puis [[+ 2]].${EX("47 + 19 = 67 − 1 = 66 · 85 − 18 = 65 + 2 = 67")}`],
+ ["Doubles et moitiés",`Le double de 75 = [[150]]. La moitié de 1 200 = 600. La moitié de 90 = 45.`],
+ ["Multiplier",`× 4, c'est doubler 2 fois : 13 × 4 = 26 × 2 = 52. × 8, c'est doubler 3 fois. 6 × 30 = 6 × 3 × 10 = [[180]].`],
+ ["Décomposer",`${EX("14 × 6 = 10 × 6 + 4 × 6 = 60 + 24 = <b>84</b>")}`]];
+L2["ce2-addsub"]=[
+ ["L'addition posée",`J'aligne les [[unités]] sous les unités. J'additionne colonne par colonne, de droite à gauche, sans oublier les retenues.${poseOp("+",2487,365)}`],
+ ["La soustraction posée",`Je commence par les unités. S'il n'y a pas assez en haut, j'ajoute 10 en haut et 1 en bas dans la colonne de gauche.${ROW(poseOp("−",532,178),`2 − 8 : impossible → 12 − 8 = 4, et 7 + 1 = 8.<br>3 − 8 : impossible → 13 − 8 = 5, et 1 + 1 = 2.<br>5 − 2 = 3. Résultat : 354.`)}`],
+ ["Vérifier",`Je vérifie une soustraction avec une [[addition]] : 354 + 178 = 532.`]];
+L2["ce2-multiplication"]=[
+ ["Le vocabulaire",`Dans 6 × 7 = 42 : 6 et 7 sont les [[facteurs]], 42 est le produit. 42 est un multiple de 7.`],
+ ["× 10, × 100",`23 × 10 = 230. 23 × 100 = [[2 300]]. On écrit un 0 (ou deux 0) à droite.`],
+ ["La multiplication posée",`${ROW(poseOp("×",43,6),`6 × 3 = 18 : j'écris 8 et je retiens 1.<br>6 × 4 = 24, plus la retenue : 25.<br>43 × 6 = 258.`)}${ROW(poseOp("×",43,26),`Avec 2 chiffres : 43 × 6 = 258, puis 43 × 20 = 860 (on écrit un 0). 258 + 860 = 1 118.`)}`]];
+L2["ce2-division"]=[
+ ["Le sens",`Diviser, c'est [[partager]] en parts égales, ou chercher combien de fois un nombre est dans un autre.${EX(barSchema([["6",1,"#cfe3fb"],["6",1,"#cfe3fb"],["6",1,"#cfe3fb"],["6",1,"#cfe3fb"],["6",1,"#cfe3fb"]],"30 billes")+"30 billes pour 5 enfants : 6 billes chacun.")}`],
+ ["Le signe ÷",`24 ÷ 6 = [[4]], car 6 × 4 = 24. Je cherche dans les tables de multiplication.`],
+ ["Quand il y a un reste",`${ROW(poseDiv(29,4),`29 ÷ 4 : 4 × 7 = 28, il reste 1. On a 7 paquets de 4, et 1 objet tout seul.`)}`]];
+L2["ce2-longueurs"]=[
+ ["Les unités",`mm, cm, dm, m, km. 1 cm = [[10]] mm. 1 m = 10 dm = 100 cm. 1 km = 1 000 m.${EX("Une fourmi : 5 mm · Un crayon : 15 cm · Une porte : 2 m · Une ville à l'autre : 30 km")}`],
+ ["Mesurer au millimètre",`Un segment de 4 cm et 5 mm mesure [[45]] mm.${svgRuler(0,45,true)}`],
+ ["Le périmètre",`Le périmètre est la longueur du tour d'une figure. J'ajoute la longueur de tous les côtés.${ROW(G(220,130,[["raw",`<rect x="20" y="20" width="160" height="80" fill="#c8f4ef" stroke="#1f2a3a" stroke-width="2.5"/>`],["txt",100,120,"8 cm","#1f2a3a",14],["txt",186,64,"4 cm","#1f2a3a",14,"start"]]),`8 + 4 + 8 + 4 = 24 cm.`)}`]];
+L2["ce2-masses"]=[
+ ["Les masses",`1 kg = [[1 000]] g. 1 tonne (t) = 1 000 kg. Un éléphant pèse plusieurs tonnes !`],
+ ["Les contenances",`On mesure ce que contient un récipient en litres (L), décilitres (dL) et centilitres (cL). 1 L = 10 dL = [[100]] cL.${EX("Une bouteille : 1 L · Une canette : 33 cL · Un verre : 20 cL")}`],
+ ["Choisir l'unité",`${TAB(["Objet","Unité"],[["Une bouteille d'eau","L"],["Une pomme","g"],["Un camion","[[t]]"],["Une cuillère","cL"]])}`]];
+L2["ce2-temps"]=[
+ ["Lire l'heure",`La grande aiguille montre les minutes : chaque chiffre vaut [[5]] minutes.${ROW(svgClock(10,25),`Petite aiguille entre 10 et 11, grande aiguille sur le 5 : 5 × 5 = 25. Il est 10 h 25.`)}`],
+ ["Calculer une durée",`${frise(["9 h 40","10 h","10 h 15"],["20 min","15 min"])}De 9 h 40 à 10 h 15 : 20 min pour aller à 10 h, puis [[15]] min. En tout, 35 min.`],
+ ["Convertir",`1 h = 60 min. 1 h 30 min = 60 + 30 = 90 min. 2 h = 120 min.`]];
+L2["ce2-solides"]=[
+ ["Décrire un solide",`${ROW(svgSolid("cube")+"<br>cube",svgSolid("pave")+"<br>pavé",svgSolid("pyramide")+"<br>pyramide")}Le cube a 6 faces [[carrées]]. Le pavé a 6 faces rectangulaires. La pyramide a des faces triangulaires.`],
+ ["Le patron",`Un patron est une figure à plat qu'on [[plie]] pour fabriquer le solide.${ROW(svgNet([[1,0],[0,1],[1,1],[2,1],[3,1],[1,2]]),`Ce patron a 6 carrés : en le pliant, on obtient un cube.`)}`]];
+L2["ce2-symetrie"]=[
+ ["L'axe de symétrie",`Si on plie une figure le long d'une droite et que les deux moitiés se [[superposent]], cette droite est un axe de symétrie.${ROW(svgFig("rectangle",0,"#cfe3fb").replace("</svg>",`<line x1="90" y1="30" x2="90" y2="130" stroke="#B42318" stroke-width="3" stroke-dasharray="8 5"/></svg>`),`Le papillon, le cœur, la lettre A ont un axe de symétrie.`)}`],
+ ["Compléter une figure",`Je reporte chaque case à la même [[distance]] de l'axe, de l'autre côté.${svgGridShape([[1,1],[2,1],[2,2],[2,0],[3,1],[3,2],[3,0],[4,1]],6,3,"#6a3fc1").replace("</svg>",`<line x1="${3*26+2}" y1="0" x2="${3*26+2}" y2="82" stroke="#B42318" stroke-width="3" stroke-dasharray="8 5"/></svg>`)}`]];
+L2["ce2-donnees"]=[
+ ["L'échelle",`Sur ce diagramme, chaque graduation vaut [[5]] : je lis les nombres en comptant de 5 en 5.${svgBars(["Lundi","Mardi","Jeudi","Vendredi"],[25,40,15,35],"élèves")}`],
+ ["Tableau à double entrée",`${TAB(["","Filles","Garçons","Total"],[["CE2 A","12","13","25"],["CE2 B","14","10","24"]],{rh:1})}Pour trouver un total, j'ajoute les nombres de la [[ligne]] ou de la colonne.`]];
+L2["ce1-problemes"]=[
+ ["Méthode",`Je lis l'histoire. Je fais un [[schéma]] (une barre partagée ou une flèche). Je choisis le calcul. Je réponds par une phrase.`],
+ ["Comparer",`« Lina a 5 billes de plus que Tom » : Lina en a autant que Tom, [[plus]] 5.${barCompare([12,12],[17,17],"Tom","Lina","+ 5")}`],
+ ["Multiplier ou partager",`5 paquets de 4 : 5 × 4 = [[20]]. 20 billes en paquets de 4 : 5 paquets.${barSchema([["4",1],["4",1],["4",1],["4",1],["4",1]],"20")}`]];
+L2["ce2-problemes"]=[
+ ["Fois plus, fois moins",`« 3 fois plus » : je [[multiplie]] par 3. « 3 fois moins » : je divise par 3.${barCompare([6,6],[18,18],"Tom","Lina","3 fois plus")}`],
+ ["Les combinaisons",`3 pantalons et 2 tee-shirts : 3 × 2 = [[6]] tenues différentes.${TAB(["","Tee-shirt rouge","Tee-shirt bleu"],[["Pantalon noir","✔","✔"],["Pantalon gris","✔","✔"],["Pantalon vert","✔","✔"]],{rh:1})}`],
+ ["Plusieurs étapes",`Je cherche d'abord ce qu'on ne connaît pas encore, puis je réponds à la [[question]].${EX("3 cahiers à 2 € et une trousse à 5 € : 3 × 2 = 6 €, puis 6 + 5 = 11 €.")}`]];
+
+L2["ce1-doubles"]=[
+ ["Les doubles",`Le double d'un nombre, c'est 2 fois ce nombre. Le double de 15 = 15 + 15 = [[30]].${TAB(["Nombre","5","10","15","20","25","50","100","300"],[["Double","10","20","30","40","50","100","200","600"]],{rh:1})}`],
+ ["Les moitiés",`La moitié, c'est partager en 2 parts égales. La moitié de 30 = [[15]], car 15 + 15 = 30.${barSchema([["15",1,"#cfe3fb"],["15",1,"#cfe3fb"]],"30")}Moitié de 80 = 40. Moitié de 600 = 300.`],
+ ["Pair et impair",`Un nombre [[pair]] se termine par 0, 2, 4, 6 ou 8 : on peut le partager en 2 parts égales. Les autres sont impairs.${EX("46 est pair (moitié : 23). 37 est impair : 37 = 18 + 18 + 1.")}`]];
+L2["ce1-multiplication"]=[
+ ["Le signe ×",`4 + 4 + 4 = 3 × 4. Le signe × se lit « [[fois]] ».${EX(SV(150,90,[0,1,2].map(r=>[0,1,2,3].map(c=>`<circle cx="${20+c*34}" cy="${18+r*28}" r="11" fill="#e2701b"/>`).join("")).join(""),"3 rangées de 4")+"<br>3 rangées de 4 points : 3 × 4 = 12.")}`],
+ ["L'ordre ne compte pas",`3 × 4 = 4 × 3 = [[12]] : on peut lire le même dessin par rangées ou par colonnes.`],
+ ["Les tables",`Je connais par cœur les tables de multiplication de 0 à 10. Exemple : 6 × 7 = [[42]].${TAB(["×","1","2","3","4","5","6","7","8","9","10"],[["2","2","4","6","8","10","12","14","16","18","20"],["5","5","10","15","20","25","30","35","40","45","50"]],{rh:1})}${KEY("× 10 : on écrit un 0 à droite. 23 × 10 = 230.")}`],
+ ["Calculer astucieusement",`13 × 4 = 10 × 4 + 3 × 4 = 40 + 12 = 52.`]];
+/* application : remplace les leçons, puis écrit les fractions l'une au-dessus de l'autre */
+Object.entries(L2).forEach(([id,secs])=>{const c=CHAPS[id];if(c&&secs)c.lesson=lessonHTML(c.title,secs)});
+Object.values(CHAPS).forEach(c=>{c.lesson=fracify(c.lesson)});
 
 /* ================= Base de connaissances du renard (aide par mots-clés) ================= */
 /* k : mots-clés [texte, poids]. Un mot-clé de plusieurs mots doit apparaître tel quel (accents et pluriels ignorés). */
@@ -1403,13 +1907,13 @@ function renderQ(){
  const q=qs[RUN.I],L=RUN.L;RUN.TRY=0;
  let body="";
  if(q.type==="input")body=`<div class="row"><label class="sr" for="a">Ta réponse</label><input id="a" class="ans" inputmode="${qKb(q)}" autocapitalize="off" spellcheck="false" autocomplete="off">${q.unit?`<b style="font-size:20px">${q.unit}</b>`:""}<button class="btn" id="v">Valider</button></div><button type="button" class="kbsw" id="kbsw" onclick="kbSwap()">${qKb(q)==="text"?"⌨️ Clavier chiffres":"⌨️ Clavier lettres et signes ( − / )"}</button>`;
- if(q.type==="qcm"||q.type==="vf"){const opts=q.type==="vf"?["Vrai","Faux"]:q.options;body=`<div class="opts${q.svg?" svgopts":""}">${opts.map((o,i)=>`<button data-i="${i}">${o}</button>`).join("")}</div>`}
+ if(q.type==="qcm"||q.type==="vf"){const opts=q.type==="vf"?["Vrai","Faux"]:q.options;body=`<div class="opts${q.svg?" svgopts":""}">${opts.map((o,i)=>`<button data-i="${i}">${fracify(o)}</button>`).join("")}</div>`}
  if(q.type==="table")body=`<div style="overflow-x:auto"><table class="num"><thead><tr>${q.cols.map(c=>c===","?`<th class="c">,</th>`:`<th class="${["dixièmes","centièmes","millièmes"].includes(c)?"d":""}">${c}</th>`).join("")}</tr></thead><tbody><tr>${q.cols.map((c,i)=>c===","?`<td class="c">,</td>`:`<td><input data-i="${i}" inputmode="numeric" maxlength="1" aria-label="${c}"></td>`).join("")}</tr></tbody></table></div><div class="row"><button class="btn" id="v">Valider</button></div>`;
  if(q.type==="cells"){const C=30,W=q.cols*C,H=q.rows*C;let cells="";for(let y=0;y<q.rows;y++)for(let x=0;x<q.cols;x++){const f=q.fixed.some(p=>p[0]===x&&p[1]===y);cells+=`<button data-x="${x}" data-y="${y}" class="${f?"fx":""}" ${f?'tabindex="-1" aria-label="case déjà coloriée"':'aria-label="case '+(x+1)+' '+(y+1)+'"'}></button>`}
   let ax="";(q.axes||[]).forEach(a=>{if(a.x!==undefined)ax+=`<line x1="${a.x*C+1.5}" y1="0" x2="${a.x*C+1.5}" y2="${H+3}" stroke="#B42318" stroke-width="3" stroke-dasharray="8 5"/>`;if(a.y!==undefined)ax+=`<line x1="0" y1="${a.y*C+1.5}" x2="${W+3}" y2="${a.y*C+1.5}" stroke="#B42318" stroke-width="3" stroke-dasharray="8 5"/>`;if(a.pt)ax+=`<circle cx="${a.pt[0]*C+1.5}" cy="${a.pt[1]*C+1.5}" r="6" fill="#B42318"/>`;if(a.vec){const [x1,y1,x2,y2]=a.vec.map(v=>v*C+1.5);ax+=`<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#B42318"/></marker></defs><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#B42318" stroke-width="3.5" marker-end="url(#ah)"/>`}if(a.diag)ax+=`<line x1="1.5" y1="1.5" x2="${Math.min(W,H)+1.5}" y2="${Math.min(W,H)+1.5}" stroke="#B42318" stroke-width="3" stroke-dasharray="8 5"/>`});
   body=`<div style="overflow-x:auto"><div class="cgrid"><div class="g" style="grid-template-columns:repeat(${q.cols},30px)">${cells}</div><svg width="${W+3}" height="${H+3}">${ax}</svg></div></div><div class="row"><button class="btn sec" id="clr">Effacer</button><button class="btn" id="v">Valider</button></div>`}
- if(q.type==="multi")body=`<div class="opts ${q.svg?"svgopts":""}">${q.options.map((o,i)=>`<button class="chk" data-i="${i}" aria-pressed="false">${o}</button>`).join("")}</div><div class="row"><button class="btn" id="v">Valider</button></div>`;
- $("#zone").innerHTML=`<div class="card qcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b style="color:var(--dc)">${RUN.label||`Niveau ${L[1]} <span class="stars" style="font-size:18px">${"★".repeat(+L[1])}</span>`}</b><span style="font-size:15px;color:var(--gray)">Question ${RUN.I+1} / ${RUN.total||qs.length}</span></div><div class="prog"><i style="width:${RUN.I/(RUN.total||qs.length)*100}%"></i></div>${q.tag?`<span class="tag">${q.tag}</span>`:""}${q.c2&&TTS.ok?`<button type="button" class="say" onclick="sayQ(this)" aria-label="Écouter la question">🔊 Écouter</button>`:""}<div class="q">${q.q}</div>${body}<div class="fb" id="fb" role="status"></div><div class="row" id="nx" style="display:none"><button class="btn" id="next">${RUN.I+1<(RUN.total||qs.length)?"Question suivante":"Voir mon score"} →</button></div></div>`;
+ if(q.type==="multi")body=`<div class="opts ${q.svg?"svgopts":""}">${q.options.map((o,i)=>`<button class="chk" data-i="${i}" aria-pressed="false">${fracify(o)}</button>`).join("")}</div><div class="row"><button class="btn" id="v">Valider</button></div>`;
+ $("#zone").innerHTML=`<div class="card qcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b style="color:var(--dc)">${RUN.label||`Niveau ${L[1]} <span class="stars" style="font-size:18px">${"★".repeat(+L[1])}</span>`}</b><span style="font-size:15px;color:var(--gray)">Question ${RUN.I+1} / ${RUN.total||qs.length}</span></div><div class="prog"><i style="width:${RUN.I/(RUN.total||qs.length)*100}%"></i></div>${q.tag?`<span class="tag">${q.tag}</span>`:""}${q.c2&&TTS.ok?`<button type="button" class="say" onclick="sayQ(this)" aria-label="Écouter la question">🔊 Écouter</button>`:""}<div class="q">${fracify(q.q)}</div>${body}<div class="fb" id="fb" role="status"></div><div class="row" id="nx" style="display:none"><button class="btn" id="next">${RUN.I+1<(RUN.total||qs.length)?"Question suivante":"Voir mon score"} →</button></div></div>`;
  window.scrollTo(0,0);if(TTS.ok)speechSynthesis.cancel();
  if(q.type==="input"){const a=$("#a");a.focus({preventScroll:true});a.onkeydown=e=>{if(e.key==="Enter")$("#v").click()};$("#v").onclick=()=>{if(!a.value.trim()){fb("hint","Écris une réponse avant de valider.");return}check(q.answers.some(x=>same(a.value,x)),()=>{a.value="";a.focus()})}}
  if(q.type==="qcm"||q.type==="vf"){const good=q.type==="vf"?(q.answer?0:1):q.answer;$$(".opts button").forEach(b=>b.onclick=()=>{if(b.disabled)return;const ok=+b.dataset.i===good;b.classList.add(ok?"good":"bad");if(!ok)b.disabled=true;check(ok,null,()=>{$$(".opts button").forEach(x=>{x.disabled=true;if(+x.dataset.i===good)x.classList.add("good")})})})}
@@ -1427,7 +1931,7 @@ function renderQ(){
    check(ok,null,()=>{bt.forEach(b=>{b.disabled=true;const i=+b.dataset.i;b.classList.remove("good","bad");if(exp.has(i))b.classList.add("good");else if(b.classList.contains("sel"))b.classList.add("bad")})})}}
  if(q.type==="table"){const ins=$$("table.num input");ins[0]&&ins[0].focus({preventScroll:true});$("#v").onclick=()=>{const ok=ins.every(inp=>norm(inp.value)===norm(q.digits[+inp.dataset.i]||""));check(ok,null,()=>{ins.forEach(inp=>{inp.value=q.digits[+inp.dataset.i]||"";inp.disabled=true})})}}
 }
-function fb(cls,html){const f=$("#fb");f.className="fb "+cls;f.innerHTML=html}
+function fb(cls,html){const f=$("#fb");f.className="fb "+cls;f.innerHTML=fracify(html)}
 function qKb(q){if(q.kb)return q.kb;const cl=s=>String(s).replace(/[\s\u00a0\u202f]/g,"");return (q.answers||[]).every(a=>/^\d+([.,]\d+)?$/.test(cl(a)))?"decimal":"text"}
 function kbSwap(){const a=$("#a"),b=$("#kbsw");if(!a)return;const t=a.inputMode==="text";a.inputMode=t?"decimal":"text";b.textContent=t?"⌨️ Clavier lettres et signes ( − / )":"⌨️ Clavier chiffres";a.blur();setTimeout(()=>a.focus(),60)}
 function check(ok,retry,reveal){
@@ -1768,7 +2272,7 @@ function sayText(t,signs){t=String(t).replace(/\s+/g," ").trim();
  t=t.replace(/\[([A-Z])([A-Z])\]/g,"le segment $1 $2").replace(/\(([A-Z])([A-Z])\)/g,"la droite $1 $2");
  return t.replace(/\s+/g," ").trim()}
 function nodeText(el){const c=el.cloneNode(true);c.querySelectorAll("svg,button.say,.sr,style,script,h2>span.n").forEach(n=>n.remove());
- c.querySelectorAll("button.rv").forEach(n=>n.replaceWith(" mot caché "));c.querySelectorAll("sup").forEach(n=>n.replaceWith(n.textContent));
+ c.querySelectorAll("button.rv").forEach(n=>n.replaceWith(" mot caché "));c.querySelectorAll(".frs").forEach(n=>n.replaceWith(" "+n.dataset.f+" "));c.querySelectorAll("sup").forEach(n=>n.replaceWith(n.textContent));
  c.querySelectorAll("br,p,div,li,h1,h2,tr").forEach(n=>n.insertAdjacentText("afterend"," . "));
  return c.textContent.replace(/(\s*\.\s*){2,}/g," . ")}
 function speak(text,btn,signs){if(!TTS.ok||!text)return;try{speechSynthesis.cancel();$$(".say.on").forEach(b=>b.classList.remove("on"));
